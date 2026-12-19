@@ -1,37 +1,35 @@
+import { useId, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { BackButton } from '../components/BackButton'
 import { HealthCallout } from '../components/HealthCallout'
 import { InfoDisclosure } from '../components/InfoDisclosure'
 import { TabHero } from '../components/TabHero'
 import { KNOWLEDGE_GUIDES, TAMING_GUIDES, TRAINING_GUIDES } from '../data/guides'
-import type { GuideArticle } from '../types'
+import { toggleSection } from '../lib/sectionToggle'
+import { topicImageSrc } from '../lib/topicImages'
+import type { GuideArticle, GuideSection } from '../types'
 
 function hasArticleInfo(article: GuideArticle): boolean {
   return Boolean(article.more?.length || article.disputed || article.source)
 }
 
 function GuideCard({ article, to }: { article: GuideArticle; to: string }) {
-  const link = (
-    <Link className="guide-card-link" to={to}>
-      <h2>{article.title}</h2>
-      <p className="muted">{article.summary}</p>
-    </Link>
-  )
-
-  if (!hasArticleInfo(article)) {
-    return (
-      <article className="guide-card">
-        {link}
-      </article>
-    )
-  }
-
   return (
-    <article className="guide-card">
-      <InfoDisclosure leading={link} disputed={article.disputed} source={article.source}>
-        {article.more?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-      </InfoDisclosure>
-    </article>
+    <Link className="topic-card" to={to}>
+      <img
+        className="topic-card-image"
+        src={topicImageSrc(article.slug)}
+        alt=""
+        width={800}
+        height={600}
+      />
+      <span className="topic-card-body">
+        <span className="topic-card-title">{article.title}</span>
+        <span className="topic-chevron" aria-hidden="true">
+          ›
+        </span>
+      </span>
+    </Link>
   )
 }
 
@@ -57,10 +55,52 @@ function GuideList({
         <h2 className="page-title">{title}</h2>
         <p className="lead">{lead}</p>
       </div>
-      {articles.map((article) => (
-        <GuideCard key={article.slug} article={article} to={`${basePath}/${article.slug}`} />
-      ))}
+      <div className="topic-grid">
+        {articles.map((article) => (
+          <GuideCard key={article.slug} article={article} to={`${basePath}/${article.slug}`} />
+        ))}
+      </div>
     </div>
+  )
+}
+
+function CollapsibleSection({ section }: { section: GuideSection }) {
+  const [open, setOpen] = useState(false)
+  const panelId = useId()
+  const hasMore = Boolean(section.more?.length || section.disputed || section.source)
+
+  return (
+    <section className={open ? 'section-tile open' : 'section-tile'}>
+      <button
+        type="button"
+        className="section-toggle"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen((value) => toggleSection(value))}
+      >
+        <span className="section-toggle-title">{section.heading}</span>
+        <span className="section-chevron" aria-hidden="true">
+          {open ? '▾' : '▸'}
+        </span>
+      </button>
+      <div id={panelId} className="section-panel" hidden={!open}>
+        {section.paragraphs.map((paragraph) => (
+          <p key={paragraph}>{paragraph}</p>
+        ))}
+        {section.bullets ? (
+          <ul>
+            {section.bullets.map((bullet) => (
+              <li key={bullet}>{bullet}</li>
+            ))}
+          </ul>
+        ) : null}
+        {hasMore ? (
+          <InfoDisclosure disputed={section.disputed} source={section.source}>
+            {section.more?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+          </InfoDisclosure>
+        ) : null}
+      </div>
+    </section>
   )
 }
 
@@ -86,6 +126,14 @@ function GuideDetail({
   return (
     <article className="stack guide-body">
       <BackButton fallback={fallback} />
+      <figure className="detail-hero">
+        <img
+          src={topicImageSrc(article.slug)}
+          alt=""
+          width={800}
+          height={600}
+        />
+      </figure>
       {hasArticleInfo(article) ? (
         <InfoDisclosure
           leading={<h2 className="page-title">{article.title}</h2>}
@@ -98,34 +146,9 @@ function GuideDetail({
         <h2 className="page-title">{article.title}</h2>
       )}
       <p className="lead">{article.summary}</p>
-      {article.sections.map((section) => {
-        const hasMore = Boolean(section.more?.length || section.disputed || section.source)
-        return (
-          <section key={section.heading} className="card">
-            {hasMore ? (
-              <InfoDisclosure
-                leading={<h2>{section.heading}</h2>}
-                disputed={section.disputed}
-                source={section.source}
-              >
-                {section.more?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-              </InfoDisclosure>
-            ) : (
-              <h2>{section.heading}</h2>
-            )}
-            {section.paragraphs.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-            {section.bullets ? (
-              <ul>
-                {section.bullets.map((bullet) => (
-                  <li key={bullet}>{bullet}</li>
-                ))}
-              </ul>
-            ) : null}
-          </section>
-        )
-      })}
+      {article.sections.map((section) => (
+        <CollapsibleSection key={section.heading} section={section} />
+      ))}
       {article.healthCallout ? <HealthCallout /> : null}
     </article>
   )
@@ -135,7 +158,7 @@ export function TamingListScreen() {
   return (
     <GuideList
       title="Zähmen"
-      lead="In kleinen Schritten, ohne Druck. Dein Vogel bestimmt das Tempo."
+      lead="Tippe auf ein Bild. Dein Vogel bestimmt das Tempo."
       basePath="/zaehmen"
       articles={TAMING_GUIDES}
       heroSrc="./images/zaehmen.webp"
@@ -152,7 +175,7 @@ export function TrainingListScreen() {
   return (
     <GuideList
       title="Training"
-      lead="Kurze, freundliche Übungen. Belohnung und Ruhe sind wichtiger als Tempo."
+      lead="Tippe auf ein Bild. Kurze Übungen, ohne Eile."
       basePath="/training"
       articles={TRAINING_GUIDES}
       heroSrc="./images/training.webp"
@@ -174,18 +197,20 @@ export function KnowledgeScreen() {
       />
       <div>
         <h2 className="page-title">Wissen</h2>
-        <p className="lead">
-          Kurze Texte zum Nachlesen. Tippe auf das !, wenn du mehr Hintergrund brauchst.
-        </p>
+        <p className="lead">Tippe auf ein Bild, um den Text zu öffnen.</p>
       </div>
-      {KNOWLEDGE_GUIDES.map((article) => (
-        <GuideCard key={article.slug} article={article} to={`/wissen/${article.slug}`} />
-      ))}
-      <Link className="guide-card" to="/einstellungen">
-        <div>
-          <h2>Einstellungen & Datensicherung</h2>
-          <p className="muted">Schriftgröße, Sicherung und Datenschutz.</p>
-        </div>
+      <div className="topic-grid">
+        {KNOWLEDGE_GUIDES.map((article) => (
+          <GuideCard key={article.slug} article={article} to={`/wissen/${article.slug}`} />
+        ))}
+      </div>
+      <Link className="topic-card settings-card" to="/einstellungen">
+        <span className="topic-card-body">
+          <span className="topic-card-title">Einstellungen & Datensicherung</span>
+          <span className="topic-chevron" aria-hidden="true">
+            ›
+          </span>
+        </span>
       </Link>
     </div>
   )

@@ -1,6 +1,9 @@
+import { existsSync, statSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { KNOWLEDGE_GUIDES, TAMING_GUIDES, TRAINING_GUIDES } from '../src/data/guides'
 import { DAILY_CHECKLIST_ITEMS } from '../src/lib/checklistLogic'
+import { toggleSection } from '../src/lib/sectionToggle'
+import { TOPIC_SLUGS, topicImageFile, topicImageSrc } from '../src/lib/topicImages'
 
 function articleText(slug: string): string {
   const article = KNOWLEDGE_GUIDES.find((item) => item.slug === slug)
@@ -85,5 +88,23 @@ describe('Wissen und Ratgeber', () => {
   it('ergänzt die Tagesliste um Baden und Näpfe je Vogel', () => {
     expect(DAILY_CHECKLIST_ITEMS.some((item) => item.id === 'bath')).toBe(true)
     expect(DAILY_CHECKLIST_ITEMS.some((item) => item.id === 'stations')).toBe(true)
+  })
+
+  it('ordnet jedem Thema ein relatives Aquarellbild zu', () => {
+    const articles = [...TAMING_GUIDES, ...TRAINING_GUIDES, ...KNOWLEDGE_GUIDES]
+    expect(articles.map((article) => article.slug)).toEqual([...TOPIC_SLUGS])
+    expect(articles.flatMap((article) => article.sections)).toHaveLength(43)
+
+    for (const slug of TOPIC_SLUGS) {
+      expect(topicImageSrc(slug)).toBe(`./images/topics/${slug}.webp`)
+      const file = topicImageFile(slug)
+      expect(existsSync(file)).toBe(true)
+      expect(statSync(file).size).toBeLessThan(90 * 1024)
+    }
+  })
+
+  it('klappt Abschnitte auf und wieder zu', () => {
+    expect(toggleSection(false)).toBe(true)
+    expect(toggleSection(true)).toBe(false)
   })
 })
