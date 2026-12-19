@@ -11,7 +11,7 @@ import {
   persistWeightDelete,
   persistWeightUpdate,
 } from '../lib/birds'
-import { ageFromBirthYear, formatGermanDate, sexLabel, todayIso } from '../lib/dates'
+import { ageFromBirthYear, formatGermanDate, isValidIsoDate, sexLabel, todayIso } from '../lib/dates'
 import { sortedWeights, weightDeltaLabel } from '../lib/weights'
 import { formatGermanGrams, parseWeightGrams, weightInputValue } from '../lib/weightInput'
 import type { WeightEntry } from '../types'
@@ -25,6 +25,7 @@ export function BirdProfileScreen() {
   const [weightDate, setWeightDate] = useState(todayIso())
   const [weightGrams, setWeightGrams] = useState('')
   const [weightMessage, setWeightMessage] = useState('')
+  const [weightError, setWeightError] = useState('')
   const [editing, setEditing] = useState<WeightEntry | null>(null)
   const [editingGrams, setEditingGrams] = useState('')
 
@@ -44,12 +45,25 @@ export function BirdProfileScreen() {
     if (!bird) return
     const grams = parseWeightGrams(weightGrams)
     if (grams === null) {
-      setWeightMessage('Bitte ein Gewicht in Gramm eintragen, zum Beispiel 39,5.')
+      setWeightError('Bitte ein Gewicht in Gramm eintragen, zum Beispiel 39,5.')
+      setWeightMessage('')
       return
     }
-    await persistWeight(bird.id, weightDate, grams)
+    if (!isValidIsoDate(weightDate)) {
+      setWeightError('Bitte ein gültiges Datum für das Gewicht eintragen.')
+      setWeightMessage('')
+      return
+    }
+    try {
+      await persistWeight(bird.id, weightDate, grams)
+    } catch (caught) {
+      setWeightError(caught instanceof Error ? caught.message : 'Das Gewicht konnte nicht gespeichert werden.')
+      setWeightMessage('')
+      return
+    }
     await refresh()
     setWeightGrams('')
+    setWeightError('')
     setWeightMessage('Das Gewicht ist gespeichert.')
   }
 
@@ -57,12 +71,25 @@ export function BirdProfileScreen() {
     if (!bird || !editing) return
     const grams = parseWeightGrams(editingGrams)
     if (grams === null) {
-      setWeightMessage('Bitte ein gültiges Gewicht eintragen, zum Beispiel 39,5.')
+      setWeightError('Bitte ein gültiges Gewicht eintragen, zum Beispiel 39,5.')
+      setWeightMessage('')
       return
     }
-    await persistWeightUpdate(bird.id, editing.id, editing.date, grams)
+    if (!isValidIsoDate(editing.date)) {
+      setWeightError('Bitte ein gültiges Datum für das Gewicht eintragen.')
+      setWeightMessage('')
+      return
+    }
+    try {
+      await persistWeightUpdate(bird.id, editing.id, editing.date, grams)
+    } catch (caught) {
+      setWeightError(caught instanceof Error ? caught.message : 'Die Messung konnte nicht gespeichert werden.')
+      setWeightMessage('')
+      return
+    }
     await refresh()
     setEditing(null)
+    setWeightError('')
     setWeightMessage('Die Messung ist aktualisiert.')
   }
 
@@ -136,6 +163,7 @@ export function BirdProfileScreen() {
         <button type="button" className="btn" onClick={() => void addProfileWeight()}>
           Speichern
         </button>
+        {weightError ? <p className="error">{weightError}</p> : null}
         {weightMessage ? <p className="success">{weightMessage}</p> : null}
         <WeightChart weights={bird.weights} />
         {[...sortedWeights(bird.weights)].reverse().map((item) => (

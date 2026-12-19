@@ -4,7 +4,7 @@ import { BirdAvatar } from '../components/BudgieArt'
 import { DiarySection } from '../components/DiarySection'
 import { useApp } from '../context/useApp'
 import { createExampleBird, latestWeight, persistWeight, realBirdCount } from '../lib/birds'
-import { formatGermanDate, todayIso } from '../lib/dates'
+import { formatGermanDate, isValidIsoDate, todayIso } from '../lib/dates'
 import { shouldShowWeighPrompt, weighPromptText } from '../lib/companion'
 import { createFlockItem } from '../lib/flockCheck'
 import { formatGermanGrams, parseWeightGrams } from '../lib/weightInput'
@@ -31,7 +31,17 @@ function QuickWeigh({
       setMessage('Bitte ein Gewicht in Gramm eintragen, zum Beispiel 39,5.')
       return
     }
-    await persistWeight(birdId, todayIso(), value)
+    const date = todayIso()
+    if (!isValidIsoDate(date)) {
+      setMessage('Bitte ein gültiges Datum für das Gewicht eintragen.')
+      return
+    }
+    try {
+      await persistWeight(birdId, date, value)
+    } catch (caught) {
+      setMessage(caught instanceof Error ? caught.message : 'Das Gewicht konnte nicht gespeichert werden.')
+      return
+    }
     await refresh()
     setGrams('')
     setOpen(false)

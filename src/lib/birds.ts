@@ -1,8 +1,22 @@
 import type { Bird, DatedNote, ReactionEntry, Sex, WeightEntry } from '../types'
-import { todayIso } from './dates'
+import { isValidIsoDate, todayIso } from './dates'
 import { getDb } from './db'
 import { createId } from './ids'
 import { latestSortedWeight } from './weights'
+
+export const INVALID_WEIGHT_DATE_MESSAGE = 'Bitte ein gültiges Datum für das Gewicht eintragen.'
+
+function assertValidWeightDate(date: string): void {
+  if (!isValidIsoDate(date)) {
+    throw new Error(INVALID_WEIGHT_DATE_MESSAGE)
+  }
+}
+
+function assertBirdWeightDates(bird: Bird): void {
+  for (const entry of bird.weights) {
+    assertValidWeightDate(entry.date)
+  }
+}
 
 export function createEmptyBird(partial?: Partial<Bird>): Bird {
   const now = new Date().toISOString()
@@ -85,6 +99,7 @@ export async function saveBird(bird: Bird): Promise<Bird> {
   if (nameError) {
     throw new Error(nameError)
   }
+  assertBirdWeightDates(bird)
   const next: Bird = {
     ...bird,
     name: bird.name.trim(),
@@ -128,6 +143,7 @@ export function removeIllness(bird: Bird, id: string): Bird {
 }
 
 export function addWeight(bird: Bird, date: string, grams: number): Bird {
+  assertValidWeightDate(date)
   const entry: WeightEntry = {
     id: createId(),
     date,
@@ -147,6 +163,7 @@ export function updateWeight(
   date: string,
   grams: number,
 ): Bird {
+  assertValidWeightDate(date)
   const weights = bird.weights.map((item) =>
     item.id === id ? { ...item, date, grams, createdAt: item.createdAt } : item,
   )

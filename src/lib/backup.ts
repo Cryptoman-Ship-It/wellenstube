@@ -13,21 +13,9 @@ import { loadFlockItems, normalizeFlockItems } from './flockCheck'
 import { loadLastExercise, normalizeLastExercise } from './lastExercise'
 import { loadReactions, normalizeReactions } from './companion'
 import { defaultSettings, loadChecklist, loadSettings, normalizeSettings } from './settings'
+import { isValidIsoDate } from './dates'
 import { getDb } from './db'
 import { createId } from './ids'
-
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
-
-function isIsoDate(value: string): boolean {
-  if (!DATE_RE.test(value)) return false
-  const [year, month, day] = value.split('-').map(Number)
-  const date = new Date(Date.UTC(year!, month! - 1, day!))
-  return (
-    date.getUTCFullYear() === year &&
-    date.getUTCMonth() === month! - 1 &&
-    date.getUTCDate() === day
-  )
-}
 
 export async function exportBackup(): Promise<BackupPayload> {
   const [birds, checklist, settings, emergency, flockItems, lastExercise, reactions] =
@@ -40,7 +28,7 @@ export async function exportBackup(): Promise<BackupPayload> {
       loadLastExercise(),
       loadReactions(),
     ])
-  return {
+  const payload: BackupPayload = {
     app: 'Wellenstube',
     version: 1,
     exportedAt: new Date().toISOString(),
@@ -53,10 +41,20 @@ export async function exportBackup(): Promise<BackupPayload> {
     reactions,
     hadEmergencyContacts: true,
   }
+  parseBackup(serializeBackup(payload))
+  return payload
 }
 
 export function serializeBackup(payload: BackupPayload): string {
   return JSON.stringify(payload, null, 2)
+}
+
+export function validateBackup(raw: string): BackupPayload {
+  return parseBackup(raw)
+}
+
+export async function restoreBackup(payload: BackupPayload): Promise<void> {
+  await importBackup(payload)
 }
 
 export function parseBackup(raw: string): BackupPayload {
@@ -151,7 +149,7 @@ function normalizeBird(value: unknown): Bird {
   if (bird.notes !== undefined && typeof bird.notes !== 'string') {
     throw new Error('In der Sicherung ist eine Notiz ungültig.')
   }
-  if (typeof bird.withMeSince === 'string' && bird.withMeSince.trim() && !isIsoDate(bird.withMeSince)) {
+  if (typeof bird.withMeSince === 'string' && bird.withMeSince.trim() && !isValidIsoDate(bird.withMeSince)) {
     throw new Error('In der Sicherung ist ein Datum ungültig. Es wurde nichts geändert.')
   }
 
@@ -184,12 +182,12 @@ function normalizeWeights(value: unknown): WeightEntry[] {
   if (!Array.isArray(value)) {
     throw new Error('In der Sicherung sind die Gewichte ungültig. Es wurde nichts geändert.')
   }
-  return value.map((entry) => {
+  const weights = value.map((entry) => {
     if (!entry || typeof entry !== 'object') {
       throw new Error('In der Sicherung ist ein Gewichtseintrag ungültig. Es wurde nichts geändert.')
     }
     const item = entry as Partial<WeightEntry>
-    if (typeof item.date !== 'string' || !isIsoDate(item.date)) {
+    if (typeof item.date !== 'string' || !isValidIsoDate(item.date)) {
       throw new Error('In der Sicherung ist ein Gewichtsdatum ungültig. Es wurde nichts geändert.')
     }
     if (typeof item.grams !== 'number' || !Number.isFinite(item.grams) || item.grams <= 0) {
@@ -202,6 +200,18 @@ function normalizeWeights(value: unknown): WeightEntry[] {
       createdAt: typeof item.createdAt === 'string' ? item.createdAt : undefined,
     }
   })
+
+  const ids = new Set<string>()
+  for (const entry of weights) {
+    if (ids.has(entry.id)) {
+      throw new Error(
+        'In der Sicherung kommt dieselbe Gewichts-Nummer bei einem Vogel zweimal vor. Es wurde nichts geändert.',
+      )
+    }
+    ids.add(entry.id)
+  }
+
+  return weights
 }
 
 function normalizeDiary(value: unknown): DiaryEntry[] {
@@ -214,7 +224,7 @@ function normalizeDiary(value: unknown): DiaryEntry[] {
       throw new Error('In der Sicherung ist ein Tagebucheintrag ungültig. Es wurde nichts geändert.')
     }
     const item = entry as Partial<DiaryEntry>
-    if (typeof item.id !== 'string' || typeof item.date !== 'string' || !isIsoDate(item.date)) {
+    if (typeof item.id !== 'string' || typeof item.date !== 'string' || !isValidIsoDate(item.date)) {
       throw new Error('In der Sicherung ist ein Tagebuchdatum ungültig. Es wurde nichts geändert.')
     }
     if (typeof item.text !== 'string' || !item.text.trim()) {
@@ -234,7 +244,7 @@ function normalizeIllnesses(value: unknown): Bird['illnesses'] {
       throw new Error('In der Sicherung ist ein Krankheitseintrag ungültig.')
     }
     const item = entry as { id?: unknown; date?: unknown; note?: unknown }
-    if (typeof item.date !== 'string' || !isIsoDate(item.date) || typeof item.note !== 'string') {
+    if (typeof item.date !== 'string' || !isValidIsoDate(item.date) || typeof item.note !== 'string') {
       throw new Error('In der Sicherung ist ein Krankheitseintrag ungültig.')
     }
     return {

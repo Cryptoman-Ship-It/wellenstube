@@ -9,10 +9,16 @@ export function sortedWeights(weights: WeightEntry[]): WeightEntry[] {
     .sort((left, right) => {
       const byDate = left.entry.date.localeCompare(right.entry.date)
       if (byDate !== 0) return byDate
+
       const leftCreated = left.entry.createdAt
       const rightCreated = right.entry.createdAt
       if (leftCreated && rightCreated && leftCreated !== rightCreated) {
         return leftCreated.localeCompare(rightCreated)
+      }
+      if (leftCreated && !rightCreated) return 1
+      if (!leftCreated && rightCreated) return -1
+      if (!leftCreated && !rightCreated) {
+        return right.index - left.index
       }
       return left.index - right.index
     })
@@ -65,13 +71,9 @@ export interface ChartPoint {
   entry: WeightEntry
 }
 
-function entryTime(entry: WeightEntry, sameDayIndex: number): number {
-  if (entry.createdAt) {
-    const created = Date.parse(entry.createdAt)
-    if (Number.isFinite(created)) return created
-  }
-  const noon = Date.parse(`${entry.date}T12:00:00`)
-  return (Number.isFinite(noon) ? noon : 0) + sameDayIndex * 60_000
+function measurementDayTime(date: string): number {
+  const parsed = Date.parse(`${date}T00:00:00Z`)
+  return Number.isFinite(parsed) ? parsed : 0
 }
 
 export function chartPoints(
@@ -93,21 +95,17 @@ export function chartPoints(
   const times = ordered.map((entry) => {
     const count = seen.get(entry.date) ?? 0
     seen.set(entry.date, count + 1)
-    return entryTime(entry, count)
+    return measurementDayTime(entry.date) + count * 60_000
   })
-  const spaced = times.map((time, index) => {
-    const earlierSame = times.slice(0, index).filter((item) => item === time).length
-    return time + earlierSame
-  })
-  const minTime = Math.min(...spaced)
-  const maxTime = Math.max(...spaced)
+  const minTime = Math.min(...times)
+  const maxTime = Math.max(...times)
   const timeSpan = Math.max(maxTime - minTime, 1)
 
   return ordered.map((entry, index) => {
     const x =
       ordered.length === 1
         ? width / 2
-        : padding + ((spaced[index]! - minTime) / timeSpan) * innerW
+        : padding + ((times[index]! - minTime) / timeSpan) * innerW
     const y = padding + (1 - (entry.grams - min) / span) * innerH
     return { x, y, entry }
   })

@@ -12,7 +12,7 @@ import {
   removeWeight,
   validateBirdName,
 } from '../lib/birds'
-import { formatGermanDate, todayIso } from '../lib/dates'
+import { formatGermanDate, isValidIsoDate, todayIso } from '../lib/dates'
 import { formatGermanGrams, parseWeightGrams } from '../lib/weightInput'
 import { sortedWeights } from '../lib/weights'
 import { compressImageFile } from '../lib/photos'
@@ -294,15 +294,27 @@ export function BirdFormScreen() {
               setError('Bitte ein Gewicht in Gramm eintragen, zum Beispiel 39,5.')
               return
             }
+            if (!isValidIsoDate(weightDate)) {
+              setError('Bitte ein gültiges Datum für das Gewicht eintragen.')
+              return
+            }
             setError('')
             void (async () => {
-              const next = addWeight(bird, weightDate, grams)
-              setBird(next)
-              if (!validateBirdName(next.name)) {
-                const saved = await upsertBird(next)
-                setBird(saved)
+              try {
+                const next = addWeight(bird, weightDate, grams)
+                setBird(next)
+                if (!validateBirdName(next.name)) {
+                  const saved = await upsertBird(next)
+                  setBird(saved)
+                }
+                setWeightGrams('')
+              } catch (caught) {
+                setError(
+                  caught instanceof Error
+                    ? caught.message
+                    : 'Das Gewicht konnte nicht gespeichert werden.',
+                )
               }
-              setWeightGrams('')
             })()
           }}
         >

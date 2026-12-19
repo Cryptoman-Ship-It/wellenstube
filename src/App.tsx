@@ -1,6 +1,6 @@
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
-import { AppProvider } from './context/AppContext'
+import { AppProvider } from './context/AppProvider'
 import { useApp } from './context/useApp'
 import { BirdFormScreen } from './screens/BirdFormScreen'
 import { BirdProfileScreen } from './screens/BirdProfileScreen'
