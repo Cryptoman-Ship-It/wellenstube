@@ -2,6 +2,16 @@ export type Sex = 'hahn' | 'henne' | 'unbekannt'
 
 export type FontSize = 'normal' | 'large'
 
+export type WeighDay =
+  | 'aus'
+  | 'montag'
+  | 'dienstag'
+  | 'mittwoch'
+  | 'donnerstag'
+  | 'freitag'
+  | 'samstag'
+  | 'sonntag'
+
 export type FoodStatus = 'erlaubt' | 'masse' | 'giftig' | 'ungeeignet'
 
 export interface DatedNote {
@@ -73,6 +83,7 @@ export interface LastExercise {
 
 export interface AppSettings {
   fontSize: FontSize
+  weighDay: WeighDay
 }
 
 export interface BackupPayload {

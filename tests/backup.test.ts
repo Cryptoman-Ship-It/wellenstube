@@ -18,7 +18,7 @@ describe('Sicherung', () => {
       daily: { water: true },
       weekly: { weigh: true },
     })
-    await saveSettings({ fontSize: 'large' })
+    await saveSettings({ fontSize: 'large', weighDay: 'sonntag' })
 
     const exported = await exportBackup()
     const raw = serializeBackup(exported)
@@ -33,6 +33,7 @@ describe('Sicherung', () => {
 
     const again = await exportBackup()
     expect(again.settings.fontSize).toBe('large')
+    expect(again.settings.weighDay).toBe('sonntag')
     expect(again.checklist.daily.water).toBe(true)
   })
 

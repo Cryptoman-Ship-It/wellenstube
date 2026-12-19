@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { BackButton } from '../components/BackButton'
 import { HealthCallout } from '../components/HealthCallout'
+import { ReactionCard } from '../components/ReactionCard'
 import { InfoDisclosure } from '../components/InfoDisclosure'
 import { TabHero } from '../components/TabHero'
 import { KNOWLEDGE_GUIDES, TAMING_GUIDES, TRAINING_GUIDES } from '../data/guides'
@@ -199,6 +200,12 @@ function GuideDetail({
         <CollapsibleSection key={section.heading} section={section} />
       ))}
       {article.healthCallout ? <HealthCallout /> : null}
+      {kind ? (
+        <ReactionCard
+          exercisePath={`${fallback}/${article.slug}`}
+          exerciseTitle={article.title}
+        />
+      ) : null}
     </article>
   )
 }

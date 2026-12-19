@@ -14,6 +14,11 @@ import {
   loadEmergencyContacts,
   saveEmergencyContacts,
 } from '../lib/emergency'
+import {
+  dismissWeighPrompt,
+  loadReactions,
+  loadWeighPromptDismissed,
+} from '../lib/companion'
 import { DEFAULT_FLOCK_ITEMS, loadFlockItems, saveFlockItems } from '../lib/flockCheck'
 import { loadLastExercise, saveLastExercise } from '../lib/lastExercise'
 import {
@@ -30,6 +35,7 @@ import type {
   FlockCheckItem,
   FontSize,
   LastExercise,
+  ReactionEntry,
 } from '../types'
 
 interface AppContextValue {
@@ -40,13 +46,17 @@ interface AppContextValue {
   emergency: EmergencyContacts
   flockItems: FlockCheckItem[]
   lastExercise: LastExercise | null
+  reactions: ReactionEntry[]
+  weighPromptDismissed: string
   refresh: () => Promise<void>
   upsertBird: (bird: Bird) => Promise<Bird>
   removeBird: (id: string) => Promise<void>
   setFontSize: (fontSize: FontSize) => Promise<void>
+  setWeighDay: (weighDay: AppSettings['weighDay']) => Promise<void>
   saveEmergency: (contacts: EmergencyContacts) => Promise<void>
   saveFlock: (items: FlockCheckItem[]) => Promise<void>
   rememberExercise: (exercise: LastExercise) => Promise<void>
+  dismissWeighCard: () => Promise<void>
   toggleCheck: (kind: 'daily' | 'weekly', id: string) => Promise<void>
 }
 
@@ -55,30 +65,44 @@ const AppContext = createContext<AppContextValue | null>(null)
 export function AppProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false)
   const [birds, setBirds] = useState<Bird[]>([])
-  const [settings, setSettings] = useState<AppSettings>({ fontSize: 'normal' })
+  const [settings, setSettings] = useState<AppSettings>({ fontSize: 'normal', weighDay: 'aus' })
   const [checklist, setChecklist] = useState<ChecklistState | null>(null)
   const [emergency, setEmergency] = useState<EmergencyContacts>(defaultEmergencyContacts)
   const [flockItems, setFlockItems] = useState<FlockCheckItem[]>(
     DEFAULT_FLOCK_ITEMS.map((item) => ({ ...item })),
   )
   const [lastExercise, setLastExercise] = useState<LastExercise | null>(null)
+  const [reactions, setReactions] = useState<ReactionEntry[]>([])
+  const [weighPromptDismissed, setWeighPromptDismissed] = useState('')
 
   const refresh = useCallback(async () => {
-    const [nextBirds, nextSettings, nextChecklist, nextEmergency, nextFlock, nextExercise] =
-      await Promise.all([
-        listBirds(),
-        loadSettings(),
-        loadChecklist(),
-        loadEmergencyContacts(),
-        loadFlockItems(),
-        loadLastExercise(),
-      ])
+    const [
+      nextBirds,
+      nextSettings,
+      nextChecklist,
+      nextEmergency,
+      nextFlock,
+      nextExercise,
+      nextReactions,
+      nextDismissed,
+    ] = await Promise.all([
+      listBirds(),
+      loadSettings(),
+      loadChecklist(),
+      loadEmergencyContacts(),
+      loadFlockItems(),
+      loadLastExercise(),
+      loadReactions(),
+      loadWeighPromptDismissed(),
+    ])
     setBirds(nextBirds)
     setSettings(nextSettings)
     setChecklist(nextChecklist)
     setEmergency(nextEmergency)
     setFlockItems(nextFlock)
     setLastExercise(nextExercise)
+    setReactions(nextReactions)
+    setWeighPromptDismissed(nextDismissed)
     setReady(true)
   }, [])
 
@@ -112,9 +136,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const setFontSize = useCallback(async (fontSize: FontSize) => {
-    const next = await saveSettings({ fontSize })
+    const next = await saveSettings({ ...settings, fontSize })
     setSettings(next)
-  }, [])
+  }, [settings])
+
+  const setWeighDay = useCallback(async (weighDay: AppSettings['weighDay']) => {
+    const next = await saveSettings({ ...settings, weighDay })
+    setSettings(next)
+  }, [settings])
 
   const saveEmergency = useCallback(async (contacts: EmergencyContacts) => {
     const next = await saveEmergencyContacts(contacts)
@@ -129,6 +158,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const rememberExercise = useCallback(async (exercise: LastExercise) => {
     const next = await saveLastExercise(exercise)
     setLastExercise(next)
+  }, [])
+
+  const dismissWeighCard = useCallback(async () => {
+    const next = await dismissWeighPrompt()
+    setWeighPromptDismissed(next)
   }, [])
 
   const toggleCheck = useCallback(
@@ -150,13 +184,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
       emergency,
       flockItems,
       lastExercise,
+      reactions,
+      weighPromptDismissed,
       refresh,
       upsertBird,
       removeBird,
       setFontSize,
+      setWeighDay,
       saveEmergency,
       saveFlock,
       rememberExercise,
+      dismissWeighCard,
       toggleCheck,
     }),
     [
@@ -167,13 +205,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
       emergency,
       flockItems,
       lastExercise,
+      reactions,
+      weighPromptDismissed,
       refresh,
       upsertBird,
       removeBird,
       setFontSize,
+      setWeighDay,
       saveEmergency,
       saveFlock,
       rememberExercise,
+      dismissWeighCard,
       toggleCheck,
     ],
   )

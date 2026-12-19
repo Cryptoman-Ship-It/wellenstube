@@ -6,6 +6,7 @@ import type {
   EmergencyContacts,
   FlockCheckItem,
   LastExercise,
+  ReactionEntry,
 } from '../types'
 
 interface WellenstubeDb extends DBSchema {
@@ -21,6 +22,8 @@ interface WellenstubeDb extends DBSchema {
       | EmergencyContacts
       | FlockCheckItem[]
       | LastExercise
+      | ReactionEntry[]
+      | string
   }
 }
 

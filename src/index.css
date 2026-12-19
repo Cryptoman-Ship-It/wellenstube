@@ -293,6 +293,19 @@ img {
   padding: 16px;
 }
 
+.card h2,
+.panel h2 {
+  margin: 0;
+}
+
+.card,
+.page-title,
+.section-tile,
+.weight-chart {
+  scroll-margin-top: calc(var(--header-h) + 12px);
+  scroll-margin-bottom: calc(var(--nav-h) + 16px);
+}
+
 .bird-card,
 .list-link {
   display: flex;
@@ -655,6 +668,27 @@ button.btn {
   gap: 12px;
 }
 
+@media (min-width: 360px) {
+  .weight-entry-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.settings-font-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.settings-screen .card {
+  gap: 10px;
+  padding: 14px;
+}
+
+.settings-screen p {
+  margin: 0;
+}
+
 .pills {
   display: flex;
   flex-wrap: wrap;
@@ -936,6 +970,18 @@ button.btn {
 }
 
 .import-preview h3 {
+  margin: 0;
+}
+
+.diary-templates,
+.reaction-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.reaction-card h2,
+.diary-section h2 {
   margin: 0;
 }
 

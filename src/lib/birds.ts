@@ -50,7 +50,11 @@ export function createExampleBird(): Bird {
       },
     ],
     weights: [
-      { id: createId(), date: `${year}-01-08`, grams: 41 },
+      {
+        id: createId(),
+        date: todayIso(new Date(Date.now() - 10 * 24 * 60 * 60 * 1000)),
+        grams: 41,
+      },
       { id: createId(), date: todayIso(), grams: 42 },
     ],
     isExample: true,

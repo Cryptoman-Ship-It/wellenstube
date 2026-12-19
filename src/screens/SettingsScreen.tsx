@@ -12,7 +12,7 @@ import { todayIso } from '../lib/dates'
 import { downloadTextFile } from '../lib/share'
 
 export function SettingsScreen() {
-  const { settings, setFontSize, refresh, birds } = useApp()
+  const { settings, setFontSize, setWeighDay, refresh } = useApp()
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [pendingImport, setPendingImport] = useState<string | null>(null)
@@ -59,33 +59,56 @@ export function SettingsScreen() {
   }
 
   return (
-    <div className="stack">
+    <div className="stack settings-screen">
       <BackButton fallback="/" />
       <h2 className="page-title">Einstellungen</h2>
 
       <section className="card stack">
         <h2>Schriftgröße</h2>
-        <button
-          type="button"
-          className={settings.fontSize === 'normal' ? 'btn' : 'btn ghost'}
-          onClick={() => void setFontSize('normal')}
-        >
-          Normal
-        </button>
-        <button
-          type="button"
-          className={settings.fontSize === 'large' ? 'btn' : 'btn ghost'}
-          onClick={() => void setFontSize('large')}
-        >
-          Groß A+
-        </button>
+        <div className="settings-font-row">
+          <button
+            type="button"
+            className={settings.fontSize === 'normal' ? 'btn' : 'btn ghost'}
+            onClick={() => void setFontSize('normal')}
+          >
+            Normal
+          </button>
+          <button
+            type="button"
+            className={settings.fontSize === 'large' ? 'btn' : 'btn ghost'}
+            onClick={() => void setFontSize('large')}
+          >
+            Groß A+
+          </button>
+        </div>
+      </section>
+
+      <section className="card stack">
+        <h2>Wiegetag</h2>
+        <p className="muted">
+          Optional. An diesem Tag erinnert dich Heute ruhig ans Wiegen.
+        </p>
+        <label className="field" htmlFor="weigh-day">
+          <span className="label">Bevorzugter Wiegetag</span>
+          <select
+            id="weigh-day"
+            value={settings.weighDay}
+            onChange={(event) => void setWeighDay(event.target.value as typeof settings.weighDay)}
+          >
+            <option value="aus">Aus</option>
+            <option value="montag">Montag</option>
+            <option value="dienstag">Dienstag</option>
+            <option value="mittwoch">Mittwoch</option>
+            <option value="donnerstag">Donnerstag</option>
+            <option value="freitag">Freitag</option>
+            <option value="samstag">Samstag</option>
+            <option value="sonntag">Sonntag</option>
+          </select>
+        </label>
       </section>
 
       <section className="card stack">
         <h2>Sicherung</h2>
-        <p className="muted">
-          Gerade sind {birds.length} {birds.length === 1 ? 'Vogel' : 'Vögel'} gespeichert.
-        </p>
         <p>
           Speichert alle deine Vögel, Gewichte, Fotos und Notizen in einer Sicherungsdatei
           auf diesem Gerät.
@@ -139,12 +162,12 @@ export function SettingsScreen() {
       <section className="card stack">
         <h2>Datenschutz & Hinweis</h2>
         <p>
-          Vogelprofile, Fotos, Gewichte und Notfallnummern bleiben ausschließlich lokal
-          auf diesem Gerät. Nichts davon wird an einen Server geschickt.
+          Vogelprofile, Fotos, Gewichte und Notfallnummern bleiben nur auf diesem Gerät.
+          Nichts davon wird an einen Server geschickt.
         </p>
         <p>
-          Die App selbst wird über GitHub Pages geladen. Beim Öffnen der Seite entstehen
-          dabei die üblichen Server-Zugriffsprotokolle von GitHub.
+          Die App wird über GitHub Pages geladen. Dabei entstehen die üblichen
+          Zugriffsprotokolle von GitHub.
         </p>
         <p>
           Die Texte in Wellenstube sind eine freundliche Alltagshilfe und ersetzen keinen

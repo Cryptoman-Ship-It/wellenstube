@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { BackButton } from '../components/BackButton'
 import { BirdAvatar } from '../components/BudgieArt'
+import { DiarySection } from '../components/DiarySection'
 import { WeightChart } from '../components/WeightChart'
 import { useApp } from '../context/AppContext'
 import {
@@ -106,15 +107,17 @@ export function BirdProfileScreen() {
           <p className="muted">Noch kein Gewicht eingetragen.</p>
         )}
         <p className="muted">Das Gewicht wird sofort gespeichert.</p>
-        <div className="row-2">
+        <div className="row-2 weight-entry-row">
           <div className="field">
             <label htmlFor="profile-weight-date">Datum</label>
             <input
               id="profile-weight-date"
               type="date"
+              lang="de-DE"
               value={weightDate}
               onChange={(event) => setWeightDate(event.target.value)}
             />
+            <p className="muted">{formatGermanDate(weightDate)}</p>
           </div>
           <div className="field">
             <label htmlFor="profile-weight-grams">Gramm</label>
@@ -123,7 +126,7 @@ export function BirdProfileScreen() {
               inputMode="decimal"
               value={weightGrams}
               onChange={(event) => setWeightGrams(event.target.value)}
-              placeholder="zum Beispiel 42"
+              placeholder="42"
             />
           </div>
         </div>
@@ -199,6 +202,8 @@ export function BirdProfileScreen() {
           ))
         )}
       </section>
+
+      <DiarySection bird={bird} />
 
       <section className="card stack">
         <h2>Vorlieben</h2>

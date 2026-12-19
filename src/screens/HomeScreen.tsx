@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BirdAvatar } from '../components/BudgieArt'
+import { DiarySection } from '../components/DiarySection'
 import { useApp } from '../context/AppContext'
 import { createExampleBird, latestWeight, persistWeight, realBirdCount } from '../lib/birds'
 import { formatGermanDate, todayIso } from '../lib/dates'
+import { shouldShowWeighPrompt } from '../lib/companion'
 import { createFlockItem } from '../lib/flockCheck'
 
 function QuickWeigh({ birdId, birdName }: { birdId: string; birdName: string }) {
@@ -54,12 +56,22 @@ function QuickWeigh({ birdId, birdName }: { birdId: string; birdName: string }) 
 }
 
 export function HomeScreen() {
-  const { birds, checklist, flockItems, lastExercise, upsertBird, toggleCheck, saveFlock } =
-    useApp()
+  const {
+    birds,
+    checklist,
+    flockItems,
+    lastExercise,
+    settings,
+    weighPromptDismissed,
+    upsertBird,
+    toggleCheck,
+    saveFlock,
+    dismissWeighCard,
+  } = useApp()
   const [editingList, setEditingList] = useState(false)
   const [draftItems, setDraftItems] = useState(flockItems)
   const [newLabel, setNewLabel] = useState('')
-  const showOnboarding = realBirdCount(birds) === 0
+  const showOnboarding = birds.length === 0
 
   async function addExample() {
     await upsertBird(createExampleBird())
@@ -74,8 +86,28 @@ export function HomeScreen() {
     <div className="stack heute-screen">
       <div>
         <h2 className="page-title">Heute</h2>
-        <p className="lead">Ein ruhiger Blick auf Pflege, Vögel und den Tag.</p>
+        <p className="lead">Pflege, Vögel und der Tag auf einen Blick.</p>
       </div>
+
+      {shouldShowWeighPrompt({
+        weighDay: settings.weighDay,
+        dismissedDate: weighPromptDismissed,
+        birds,
+      }) ? (
+        <section className="card stack weigh-prompt">
+          <p>Heute ist dein Wiegetag — möchtest du kurz wiegen?</p>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => document.getElementById('quick-weigh')?.scrollIntoView({ block: 'start' })}
+          >
+            Jetzt wiegen
+          </button>
+          <button type="button" className="btn ghost" onClick={() => void dismissWeighCard()}>
+            Heute nicht
+          </button>
+        </section>
+      ) : null}
 
       {showOnboarding ? (
         <section className="card stack onboarding-card">
@@ -94,7 +126,7 @@ export function HomeScreen() {
       ) : null}
 
       {birds.length > 0 ? (
-        <section className="stack">
+        <section className="stack" id="quick-weigh">
           <h2>Deine Vögel</h2>
           {birds.map((bird) => {
             const weight = latestWeight(bird)
@@ -138,13 +170,7 @@ export function HomeScreen() {
       ) : null}
 
       <section className="card stack">
-        <div>
-          <h2>Tagespflege</h2>
-          <p className="muted">
-            Eine gemeinsame Morgenliste für den ganzen Schwarm. Die Haken beginnen jeden
-            Tag neu.
-          </p>
-        </div>
+        <h2>Tagespflege</h2>
         {flockItems.map((item) => {
           const done = Boolean(checklist?.daily[item.id])
           return (
@@ -238,6 +264,10 @@ export function HomeScreen() {
           <span>{lastExercise.title}</span>
         </Link>
       ) : null}
+
+      {birds.map((bird) => (
+        <DiarySection key={`diary-${bird.id}`} bird={bird} />
+      ))}
 
       <Link className="btn ghost" to="/einstellungen">
         Einstellungen & Sicherung

@@ -8,17 +8,20 @@ import {
 } from './emergency'
 import { loadFlockItems, normalizeFlockItems, saveFlockItems } from './flockCheck'
 import { loadLastExercise, normalizeLastExercise, saveLastExercise } from './lastExercise'
-import { defaultSettings, loadChecklist, loadSettings, saveChecklist, saveSettings } from './settings'
+import { loadReactions, normalizeReactions, saveReactions } from './companion'
+import { defaultSettings, loadChecklist, loadSettings, normalizeSettings, saveChecklist, saveSettings } from './settings'
 
 export async function exportBackup(): Promise<BackupPayload> {
-  const [birds, checklist, settings, emergency, flockItems, lastExercise] = await Promise.all([
-    listBirds(),
-    loadChecklist(),
-    loadSettings(),
-    loadEmergencyContacts(),
-    loadFlockItems(),
-    loadLastExercise(),
-  ])
+  const [birds, checklist, settings, emergency, flockItems, lastExercise, reactions] =
+    await Promise.all([
+      listBirds(),
+      loadChecklist(),
+      loadSettings(),
+      loadEmergencyContacts(),
+      loadFlockItems(),
+      loadLastExercise(),
+      loadReactions(),
+    ])
   return {
     app: 'Wellenstube',
     version: 1,
@@ -29,6 +32,7 @@ export async function exportBackup(): Promise<BackupPayload> {
     emergency,
     flockItems,
     lastExercise,
+    reactions,
   }
 }
 
@@ -57,10 +61,11 @@ export function parseBackup(raw: string): BackupPayload {
   const checklist = normalizeChecklist(
     isChecklist(data.checklist) ? data.checklist : emptyChecklist(),
   )
-  const settings = isSettings(data.settings) ? data.settings : { ...defaultSettings }
+  const settings = normalizeSettings(isSettings(data.settings) ? data.settings : defaultSettings)
   const emergency = normalizeEmergencyContacts(data.emergency)
   const flockItems = normalizeFlockItems(data.flockItems)
   const lastExercise = normalizeLastExercise(data.lastExercise)
+  const reactions = normalizeReactions(data.reactions)
 
   return {
     app: 'Wellenstube',
@@ -72,6 +77,7 @@ export function parseBackup(raw: string): BackupPayload {
     emergency,
     flockItems,
     lastExercise,
+    reactions,
   }
 }
 
@@ -84,6 +90,7 @@ export async function importBackup(payload: BackupPayload): Promise<void> {
   if (payload.lastExercise) {
     await saveLastExercise(payload.lastExercise)
   }
+  await saveReactions(normalizeReactions(payload.reactions))
 }
 
 function normalizeBird(value: unknown): Bird {

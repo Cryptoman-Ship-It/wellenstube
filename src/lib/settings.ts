@@ -1,4 +1,4 @@
-import type { AppSettings, ChecklistState } from '../types'
+import type { AppSettings, ChecklistState, WeighDay } from '../types'
 import { emptyChecklist, normalizeChecklist } from './checklistLogic'
 import { getDb } from './db'
 
@@ -7,21 +7,38 @@ const CHECKLIST_KEY = 'checklist'
 
 export const defaultSettings: AppSettings = {
   fontSize: 'normal',
+  weighDay: 'aus',
+}
+
+const WEIGH_DAYS: WeighDay[] = [
+  'aus',
+  'montag',
+  'dienstag',
+  'mittwoch',
+  'donnerstag',
+  'freitag',
+  'samstag',
+  'sonntag',
+]
+
+export function normalizeSettings(saved: Partial<AppSettings> | undefined): AppSettings {
+  return {
+    fontSize: saved?.fontSize === 'large' ? 'large' : 'normal',
+    weighDay: saved?.weighDay && WEIGH_DAYS.includes(saved.weighDay) ? saved.weighDay : 'aus',
+  }
 }
 
 export async function loadSettings(): Promise<AppSettings> {
   const db = await getDb()
   const saved = (await db.get('meta', SETTINGS_KEY)) as AppSettings | undefined
-  if (!saved || (saved.fontSize !== 'normal' && saved.fontSize !== 'large')) {
-    return { ...defaultSettings }
-  }
-  return saved
+  return normalizeSettings(saved)
 }
 
 export async function saveSettings(settings: AppSettings): Promise<AppSettings> {
+  const next = normalizeSettings(settings)
   const db = await getDb()
-  await db.put('meta', settings, SETTINGS_KEY)
-  return settings
+  await db.put('meta', next, SETTINGS_KEY)
+  return next
 }
 
 export async function loadChecklist(now = new Date()): Promise<ChecklistState> {

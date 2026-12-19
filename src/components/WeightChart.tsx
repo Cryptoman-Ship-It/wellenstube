@@ -11,7 +11,7 @@ export function WeightChart({ weights }: { weights: WeightEntry[] }) {
   const [range, setRange] = useState<WeightRange>('4w')
   const visible = useMemo(() => weightsInRange(weights, range), [weights, range])
   const width = 320
-  const height = 180
+  const height = 148
   const points = chartPoints(visible, width, height)
   const path = points.map((point, index) => `${index === 0 ? 'M' : 'L'} ${point.x} ${point.y}`).join(' ')
   const grams = visible.map((entry) => entry.grams)
@@ -52,18 +52,18 @@ export function WeightChart({ weights }: { weights: WeightEntry[] }) {
             role="img"
             aria-label={`Gewichtsverlauf mit ${visible.length} ${visible.length === 1 ? 'Messung' : 'Messungen'}`}
           >
-            <line x1="28" y1="28" x2="28" y2="152" stroke="#d5cec1" strokeWidth="2" />
-            <line x1="28" y1="152" x2="292" y2="152" stroke="#d5cec1" strokeWidth="2" />
+            <line x1="28" y1="24" x2="28" y2="120" stroke="#d5cec1" strokeWidth="2" />
+            <line x1="28" y1="120" x2="292" y2="120" stroke="#d5cec1" strokeWidth="2" />
             {points.length > 1 ? (
               <path d={path} fill="none" stroke="#2f5a48" strokeWidth="3" strokeLinejoin="round" />
             ) : null}
             {points.map((point) => (
               <circle key={point.entry.id} cx={point.x} cy={point.y} r="5" fill="#2f5a48" />
             ))}
-            <text x="32" y="22" fontSize="12" fill="#3d4742">
+            <text x="32" y="18" fontSize="12" fill="#3d4742">
               {max} g
             </text>
-            <text x="32" y="172" fontSize="12" fill="#3d4742">
+            <text x="32" y="140" fontSize="12" fill="#3d4742">
               {min} g
             </text>
           </svg>
