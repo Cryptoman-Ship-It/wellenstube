@@ -98,8 +98,9 @@ describe('Wissen und Ratgeber', () => {
   })
 
   it('ergänzt die Tagesliste um Baden und Näpfe je Vogel', () => {
-    expect(DAILY_CHECKLIST_ITEMS.some((item) => item.id === 'bath')).toBe(true)
-    expect(DAILY_CHECKLIST_ITEMS.some((item) => item.id === 'stations')).toBe(true)
+    expect(DAILY_CHECKLIST_ITEMS.some((item) => item.id === 'water')).toBe(true)
+    expect(DAILY_CHECKLIST_ITEMS.some((item) => item.id === 'look')).toBe(true)
+    expect(DAILY_CHECKLIST_ITEMS).toHaveLength(4)
   })
 
   it('ordnet jedem Thema ein relatives Aquarellbild zu', () => {

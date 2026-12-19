@@ -58,7 +58,7 @@ const TABS: {
   icon: ReactNode
   match: (path: string) => boolean
 }[] = [
-  { to: '/', label: 'Mein Vogel', icon: <IconBird />, match: (path) => path === '/' || path.startsWith('/vogel') },
+  { to: '/', label: 'Heute', icon: <IconBird />, match: (path) => path === '/' || path.startsWith('/vogel') },
   { to: '/futter', label: 'Futter', icon: <IconLeaf />, match: (path) => path.startsWith('/futter') },
   { to: '/zaehmen', label: 'Zähmen', icon: <IconHeart />, match: (path) => path.startsWith('/zaehmen') },
   { to: '/training', label: 'Training', icon: <IconTarget />, match: (path) => path.startsWith('/training') },

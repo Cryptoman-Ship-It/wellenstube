@@ -14,6 +14,8 @@ import {
   loadEmergencyContacts,
   saveEmergencyContacts,
 } from '../lib/emergency'
+import { DEFAULT_FLOCK_ITEMS, loadFlockItems, saveFlockItems } from '../lib/flockCheck'
+import { loadLastExercise, saveLastExercise } from '../lib/lastExercise'
 import {
   loadChecklist,
   loadSettings,
@@ -25,7 +27,9 @@ import type {
   Bird,
   ChecklistState,
   EmergencyContacts,
+  FlockCheckItem,
   FontSize,
+  LastExercise,
 } from '../types'
 
 interface AppContextValue {
@@ -34,11 +38,15 @@ interface AppContextValue {
   settings: AppSettings
   checklist: ChecklistState | null
   emergency: EmergencyContacts
+  flockItems: FlockCheckItem[]
+  lastExercise: LastExercise | null
   refresh: () => Promise<void>
   upsertBird: (bird: Bird) => Promise<Bird>
   removeBird: (id: string) => Promise<void>
   setFontSize: (fontSize: FontSize) => Promise<void>
   saveEmergency: (contacts: EmergencyContacts) => Promise<void>
+  saveFlock: (items: FlockCheckItem[]) => Promise<void>
+  rememberExercise: (exercise: LastExercise) => Promise<void>
   toggleCheck: (kind: 'daily' | 'weekly', id: string) => Promise<void>
 }
 
@@ -50,18 +58,27 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<AppSettings>({ fontSize: 'normal' })
   const [checklist, setChecklist] = useState<ChecklistState | null>(null)
   const [emergency, setEmergency] = useState<EmergencyContacts>(defaultEmergencyContacts)
+  const [flockItems, setFlockItems] = useState<FlockCheckItem[]>(
+    DEFAULT_FLOCK_ITEMS.map((item) => ({ ...item })),
+  )
+  const [lastExercise, setLastExercise] = useState<LastExercise | null>(null)
 
   const refresh = useCallback(async () => {
-    const [nextBirds, nextSettings, nextChecklist, nextEmergency] = await Promise.all([
-      listBirds(),
-      loadSettings(),
-      loadChecklist(),
-      loadEmergencyContacts(),
-    ])
+    const [nextBirds, nextSettings, nextChecklist, nextEmergency, nextFlock, nextExercise] =
+      await Promise.all([
+        listBirds(),
+        loadSettings(),
+        loadChecklist(),
+        loadEmergencyContacts(),
+        loadFlockItems(),
+        loadLastExercise(),
+      ])
     setBirds(nextBirds)
     setSettings(nextSettings)
     setChecklist(nextChecklist)
     setEmergency(nextEmergency)
+    setFlockItems(nextFlock)
+    setLastExercise(nextExercise)
     setReady(true)
   }, [])
 
@@ -104,6 +121,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setEmergency(next)
   }, [])
 
+  const saveFlock = useCallback(async (items: FlockCheckItem[]) => {
+    const next = await saveFlockItems(items)
+    setFlockItems(next)
+  }, [])
+
+  const rememberExercise = useCallback(async (exercise: LastExercise) => {
+    const next = await saveLastExercise(exercise)
+    setLastExercise(next)
+  }, [])
+
   const toggleCheck = useCallback(
     async (kind: 'daily' | 'weekly', id: string) => {
       const current = checklist ?? (await loadChecklist())
@@ -121,11 +148,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
       settings,
       checklist,
       emergency,
+      flockItems,
+      lastExercise,
       refresh,
       upsertBird,
       removeBird,
       setFontSize,
       saveEmergency,
+      saveFlock,
+      rememberExercise,
       toggleCheck,
     }),
     [
@@ -134,11 +165,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
       settings,
       checklist,
       emergency,
+      flockItems,
+      lastExercise,
       refresh,
       upsertBird,
       removeBird,
       setFontSize,
       saveEmergency,
+      saveFlock,
+      rememberExercise,
       toggleCheck,
     ],
   )

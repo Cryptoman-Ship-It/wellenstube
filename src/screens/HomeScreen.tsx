@@ -1,85 +1,151 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { BirdAvatar, BudgieArt } from '../components/BudgieArt'
-import { TabHero } from '../components/TabHero'
+import { BirdAvatar } from '../components/BudgieArt'
 import { useApp } from '../context/AppContext'
-import { createExampleBird, realBirdCount } from '../lib/birds'
-import {
-  DAILY_CHECKLIST_ITEMS,
-  WEEKLY_CHECKLIST_ITEMS,
-} from '../lib/checklistLogic'
-import { ageFromBirthYear, sexLabel } from '../lib/dates'
+import { createExampleBird, latestWeight, persistWeight, realBirdCount } from '../lib/birds'
+import { formatGermanDate, todayIso } from '../lib/dates'
+import { createFlockItem } from '../lib/flockCheck'
+
+function QuickWeigh({ birdId, birdName }: { birdId: string; birdName: string }) {
+  const { refresh } = useApp()
+  const [open, setOpen] = useState(false)
+  const [grams, setGrams] = useState('')
+  const [message, setMessage] = useState('')
+
+  async function save() {
+    const value = Number.parseFloat(grams.replace(',', '.'))
+    if (!Number.isFinite(value) || value <= 0) {
+      setMessage('Bitte ein Gewicht in Gramm eintragen.')
+      return
+    }
+    await persistWeight(birdId, todayIso(), value)
+    await refresh()
+    setGrams('')
+    setOpen(false)
+    setMessage('Gespeichert.')
+  }
+
+  if (!open) {
+    return (
+      <button type="button" className="btn ghost compact-btn" onClick={() => setOpen(true)}>
+        Wiegen
+      </button>
+    )
+  }
+
+  return (
+    <div className="quick-weigh stack">
+      <label className="field" htmlFor={`quick-weigh-${birdId}`}>
+        <span className="label">Gewicht von {birdName} in Gramm</span>
+        <input
+          id={`quick-weigh-${birdId}`}
+          inputMode="decimal"
+          value={grams}
+          onChange={(event) => setGrams(event.target.value)}
+          placeholder="zum Beispiel 42"
+        />
+      </label>
+      <button type="button" className="btn" onClick={() => void save()}>
+        Speichern
+      </button>
+      {message ? <p className="muted">{message}</p> : null}
+    </div>
+  )
+}
 
 export function HomeScreen() {
-  const { birds, checklist, upsertBird, toggleCheck } = useApp()
+  const { birds, checklist, flockItems, lastExercise, upsertBird, toggleCheck, saveFlock } =
+    useApp()
+  const [editingList, setEditingList] = useState(false)
+  const [draftItems, setDraftItems] = useState(flockItems)
+  const [newLabel, setNewLabel] = useState('')
+  const showOnboarding = realBirdCount(birds) === 0
 
   async function addExample() {
     await upsertBird(createExampleBird())
   }
 
+  async function saveList() {
+    await saveFlock(draftItems)
+    setEditingList(false)
+  }
+
   return (
-    <div className="stack">
-      <TabHero
-        src="./images/mein-vogel.webp"
-        alt="Zwei Wellensittiche sitzen zusammen auf einem Holzast"
-      />
+    <div className="stack heute-screen">
       <div>
-        <h2 className="page-title">Mein Vogel</h2>
-        <p className="lead">Hier siehst du deine Wellensittiche und die Pflege für heute.</p>
+        <h2 className="page-title">Heute</h2>
+        <p className="lead">Ein ruhiger Blick auf Pflege, Vögel und den Tag.</p>
       </div>
 
-      {birds.length === 0 ? (
-        <section className="card empty-hero stack">
-          <BudgieArt />
-          <h2>Noch kein Vogel eingetragen</h2>
+      {showOnboarding ? (
+        <section className="card stack onboarding-card">
+          <h2>Willkommen in der Wellenstube</h2>
           <p className="muted">
-            Lege deinen Wellensittich an oder probiere zuerst einen Beispiel-Vogel aus.
+            Lege deinen Wellensittich an oder probiere die App zuerst mit einem Beispiel aus.
           </p>
           <Link className="btn" to="/vogel/neu">
-            + Vogel hinzufügen
+            Vogel hinzufügen
           </Link>
           <button type="button" className="btn secondary" onClick={() => void addExample()}>
-            Beispiel-Vogel ausprobieren
+            Mit Beispiel ausprobieren
           </button>
           <p className="example-banner">Beispiel – jederzeit löschbar.</p>
         </section>
-      ) : (
+      ) : null}
+
+      {birds.length > 0 ? (
         <section className="stack">
-          {birds.map((bird) => (
-            <Link key={bird.id} className="bird-card" to={`/vogel/${bird.id}`}>
-              <BirdAvatar photoDataUrl={bird.photoDataUrl} name={bird.name} />
-              <div>
-                <h2>
-                  {bird.name}
-                  {bird.isExample ? ' · Beispiel' : ''}
-                </h2>
-                <p className="muted">
-                  {sexLabel(bird.sex)}
-                  {bird.color ? ` · ${bird.color}` : ''}
-                  {ageFromBirthYear(bird.birthYear)
-                    ? ` · ${ageFromBirthYear(bird.birthYear)}`
-                    : ''}
-                </p>
-              </div>
-            </Link>
-          ))}
+          <h2>Deine Vögel</h2>
+          {birds.map((bird) => {
+            const weight = latestWeight(bird)
+            return (
+              <article key={bird.id} className="card bird-overview stack">
+                <div className="bird-overview-head">
+                  <BirdAvatar photoDataUrl={bird.photoDataUrl} name={bird.name} />
+                  <div>
+                    <h3>
+                      {bird.name}
+                      {bird.isExample ? ' · Beispiel' : ''}
+                    </h3>
+                    <p className="muted">
+                      {weight
+                        ? `Letztes Gewicht: ${weight.grams} g am ${formatGermanDate(weight.date)}`
+                        : 'Noch kein Gewicht eingetragen.'}
+                    </p>
+                  </div>
+                </div>
+                <div className="bird-overview-actions">
+                  <Link className="btn ghost compact-btn" to={`/vogel/${bird.id}`}>
+                    Profil öffnen
+                  </Link>
+                  <QuickWeigh birdId={bird.id} birdName={bird.name} />
+                </div>
+              </article>
+            )
+          })}
           {realBirdCount(birds) > 0 && realBirdCount(birds) < 2 ? (
             <p className="pair-note">
               Wellensittiche gehören mindestens zu zweit. Einzelhaltung ist nicht
               artgerecht. Ein Partner gibt Nähe, Ansprache und Sicherheit.
             </p>
           ) : null}
-          <Link className="btn" to="/vogel/neu">
-            + Vogel hinzufügen
-          </Link>
+          {!showOnboarding ? (
+            <Link className="btn ghost" to="/vogel/neu">
+              Vogel hinzufügen
+            </Link>
+          ) : null}
         </section>
-      )}
+      ) : null}
 
       <section className="card stack">
         <div>
-          <h2>Heute</h2>
-          <p className="muted">Die Liste beginnt jeden Tag neu. Wiegen gilt für die Woche.</p>
+          <h2>Tagespflege</h2>
+          <p className="muted">
+            Eine gemeinsame Morgenliste für den ganzen Schwarm. Die Haken beginnen jeden
+            Tag neu.
+          </p>
         </div>
-        {DAILY_CHECKLIST_ITEMS.map((item) => {
+        {flockItems.map((item) => {
           const done = Boolean(checklist?.daily[item.id])
           return (
             <label key={item.id} className={done ? 'check-row done' : 'check-row'}>
@@ -92,26 +158,89 @@ export function HomeScreen() {
             </label>
           )
         })}
-        {WEEKLY_CHECKLIST_ITEMS.map((item) => {
-          const done = Boolean(checklist?.weekly[item.id])
-          return (
-            <label key={item.id} className={done ? 'check-row done' : 'check-row'}>
+        {editingList ? (
+          <div className="stack">
+            {draftItems.map((item, index) => (
+              <div key={item.id} className="field">
+                <label htmlFor={`flock-${item.id}`}>Eintrag {index + 1}</label>
+                <input
+                  id={`flock-${item.id}`}
+                  value={item.label}
+                  onChange={(event) =>
+                    setDraftItems((current) =>
+                      current.map((entry) =>
+                        entry.id === item.id ? { ...entry, label: event.target.value } : entry,
+                      ),
+                    )
+                  }
+                />
+                <button
+                  type="button"
+                  className="small-btn"
+                  onClick={() =>
+                    setDraftItems((current) => current.filter((entry) => entry.id !== item.id))
+                  }
+                >
+                  Entfernen
+                </button>
+              </div>
+            ))}
+            <div className="field">
+              <label htmlFor="flock-new">Neuer Eintrag</label>
               <input
-                type="checkbox"
-                checked={done}
-                onChange={() => void toggleCheck('weekly', item.id)}
+                id="flock-new"
+                value={newLabel}
+                onChange={(event) => setNewLabel(event.target.value)}
               />
-              <span>
-                {item.label}
-                <span className="muted"> · {item.hint}</span>
-              </span>
-            </label>
-          )
-        })}
+            </div>
+            <button
+              type="button"
+              className="btn ghost"
+              onClick={() => {
+                if (!newLabel.trim()) return
+                setDraftItems((current) => [...current, createFlockItem(newLabel)])
+                setNewLabel('')
+              }}
+            >
+              Eintrag hinzufügen
+            </button>
+            <button type="button" className="btn" onClick={() => void saveList()}>
+              Liste speichern
+            </button>
+            <button
+              type="button"
+              className="btn ghost"
+              onClick={() => {
+                setDraftItems(flockItems)
+                setEditingList(false)
+              }}
+            >
+              Abbrechen
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            className="btn ghost"
+            onClick={() => {
+              setDraftItems(flockItems)
+              setEditingList(true)
+            }}
+          >
+            Liste anpassen
+          </button>
+        )}
       </section>
 
+      {lastExercise ? (
+        <Link className="card continue-card" to={lastExercise.path}>
+          <strong>Letzte Übung fortsetzen</strong>
+          <span>{lastExercise.title}</span>
+        </Link>
+      ) : null}
+
       <Link className="btn ghost" to="/einstellungen">
-        Einstellungen
+        Einstellungen & Sicherung
       </Link>
     </div>
   )

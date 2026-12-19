@@ -69,7 +69,9 @@ export function FoodScreen() {
 
       {showSearchBanner ? <p className="search-banner">{FOOD_SEARCH_BANNER}</p> : null}
 
-      <p className="muted">{results.length} Einträge</p>
+      <p className="muted">
+        {results.length === 1 ? '1 Eintrag' : `${results.length} Einträge`}
+      </p>
 
       {results.map((food) => (
         <article key={food.id} className={`food-card status-${food.status}`}>

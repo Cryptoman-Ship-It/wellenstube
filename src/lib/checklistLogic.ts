@@ -3,11 +3,9 @@ import { isoWeekKey, todayIso } from './dates'
 
 export const DAILY_CHECKLIST_ITEMS = [
   { id: 'water', label: 'Frisches Wasser' },
-  { id: 'food', label: 'Frisches Futter' },
-  { id: 'health', label: 'Kurzer Gesundheits-Check' },
-  { id: 'flight', label: 'Freiflug & Beschäftigung' },
-  { id: 'bath', label: 'Bademöglichkeit anbieten' },
-  { id: 'stations', label: 'Futter und Wasser für jeden Vogel' },
+  { id: 'food', label: 'Futter prüfen' },
+  { id: 'look', label: 'Kurz schauen: alle munter & Kot normal?' },
+  { id: 'flight', label: 'Freiflug / Beschäftigung' },
 ] as const
 
 export const WEEKLY_CHECKLIST_ITEMS = [

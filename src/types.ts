@@ -44,6 +44,17 @@ export interface ChecklistState {
   weekly: Record<string, boolean>
 }
 
+export interface FlockCheckItem {
+  id: string
+  label: string
+}
+
+export interface LastExercise {
+  path: string
+  title: string
+  kind: 'zaehmen' | 'training'
+}
+
 export interface AppSettings {
   fontSize: FontSize
 }
@@ -56,6 +67,8 @@ export interface BackupPayload {
   checklist: ChecklistState
   settings: AppSettings
   emergency?: EmergencyContacts
+  flockItems?: FlockCheckItem[]
+  lastExercise?: LastExercise | null
 }
 
 export interface FoodItem {

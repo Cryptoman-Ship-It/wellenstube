@@ -1,10 +1,11 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { BackButton } from '../components/BackButton'
 import { HealthCallout } from '../components/HealthCallout'
 import { InfoDisclosure } from '../components/InfoDisclosure'
 import { TabHero } from '../components/TabHero'
 import { KNOWLEDGE_GUIDES, TAMING_GUIDES, TRAINING_GUIDES } from '../data/guides'
+import { useApp } from '../context/AppContext'
 import { toggleSection } from '../lib/sectionToggle'
 import { sectionImageSrc } from '../lib/sectionImages'
 import { topicImageSrc } from '../lib/topicImages'
@@ -92,21 +93,26 @@ function CollapsibleSection({ section }: { section: GuideSection }) {
         onClick={() => setOpen((value) => toggleSection(value))}
       >
         <img
-          className="section-toggle-image"
+          className="section-thumb"
+          src={sectionImageSrc(section.image)}
+          alt=""
+          width={96}
+          height={64}
+          loading="lazy"
+        />
+        <span className="section-toggle-title">{section.heading}</span>
+        <span className="section-chevron" aria-hidden="true">
+          {open ? '⌃' : '⌄'}
+        </span>
+      </button>
+      <div id={panelId} className="section-panel" hidden={!open}>
+        <img
+          className="section-open-image"
           src={sectionImageSrc(section.image)}
           alt=""
           width={640}
           height={360}
-          loading="lazy"
         />
-        <span className="section-toggle-bar">
-          <span className="section-toggle-title">{section.heading}</span>
-          <span className="section-chevron" aria-hidden="true">
-            {open ? '⌃' : '⌄'}
-          </span>
-        </span>
-      </button>
-      <div id={panelId} className="section-panel" hidden={!open}>
         {section.paragraphs.map((paragraph) => (
           <p key={paragraph}>{paragraph}</p>
         ))}
@@ -141,7 +147,18 @@ function GuideDetail({
   fallback: string
 }) {
   const { slug } = useParams()
+  const { rememberExercise } = useApp()
   const article = articles.find((item) => item.slug === slug)
+  const kind = fallback === '/training' ? 'training' : fallback === '/zaehmen' ? 'zaehmen' : null
+
+  useEffect(() => {
+    if (!article || !kind) return
+    void rememberExercise({
+      path: `${fallback}/${article.slug}`,
+      title: article.title,
+      kind,
+    })
+  }, [article, fallback, kind, rememberExercise])
 
   if (!article) {
     return (
