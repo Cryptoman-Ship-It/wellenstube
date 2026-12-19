@@ -1,0 +1,133 @@
+import type { Bird, DatedNote, Sex, WeightEntry } from '../types'
+import { todayIso } from './dates'
+import { getDb } from './db'
+import { createId } from './ids'
+
+export function createEmptyBird(partial?: Partial<Bird>): Bird {
+  const now = new Date().toISOString()
+  return {
+    id: createId(),
+    name: '',
+    sex: 'unbekannt',
+    color: '',
+    birthYear: '',
+    withMeSince: '',
+    ringNumber: '',
+    illnesses: [],
+    likes: '',
+    dislikes: '',
+    weights: [],
+    vetName: '',
+    vetPhone: '',
+    notes: '',
+    isExample: false,
+    createdAt: now,
+    updatedAt: now,
+    ...partial,
+  }
+}
+
+export function createExampleBird(): Bird {
+  const year = new Date().getFullYear()
+  return createEmptyBird({
+    name: 'Piepsi',
+    sex: 'hahn',
+    color: 'Gelb-grün mit dunkler Zeichnung',
+    birthYear: String(year - 3),
+    withMeSince: `${year - 2}-04-12`,
+    ringNumber: 'BEISPIEL-123',
+    likes: 'Kolbenhirse, Gurke, ruhige Ansprache',
+    dislikes: 'Schnelle Hände und laute Musik',
+    notes:
+      'Das ist ein Beispiel-Vogel zum Ausprobieren. Du kannst ihn jederzeit löschen.',
+    vetName: 'Vogelpraxis am Park',
+    vetPhone: '030 1234567',
+    illnesses: [
+      {
+        id: createId(),
+        date: `${year - 1}-09-03`,
+        note: 'Kurze Mauser, danach wieder munter.',
+      },
+    ],
+    weights: [
+      { id: createId(), date: `${year}-01-08`, grams: 41 },
+      { id: createId(), date: todayIso(), grams: 42 },
+    ],
+    isExample: true,
+  })
+}
+
+export function validateBirdName(name: string): string | null {
+  if (!name.trim()) {
+    return 'Bitte gib einen Namen ein. Alles andere darf leer bleiben.'
+  }
+  return null
+}
+
+export async function listBirds(): Promise<Bird[]> {
+  const db = await getDb()
+  const birds = await db.getAll('birds')
+  return birds.sort((a, b) => a.name.localeCompare(b.name, 'de'))
+}
+
+export async function getBird(id: string): Promise<Bird | undefined> {
+  const db = await getDb()
+  return db.get('birds', id)
+}
+
+export async function saveBird(bird: Bird): Promise<Bird> {
+  const nameError = validateBirdName(bird.name)
+  if (nameError) {
+    throw new Error(nameError)
+  }
+  const next: Bird = {
+    ...bird,
+    name: bird.name.trim(),
+    updatedAt: new Date().toISOString(),
+  }
+  const db = await getDb()
+  await db.put('birds', next)
+  return next
+}
+
+export async function deleteBird(id: string): Promise<void> {
+  const db = await getDb()
+  await db.delete('birds', id)
+}
+
+export async function replaceAllBirds(birds: Bird[]): Promise<void> {
+  const db = await getDb()
+  const tx = db.transaction('birds', 'readwrite')
+  await tx.store.clear()
+  for (const bird of birds) {
+    await tx.store.put(bird)
+  }
+  await tx.done
+}
+
+export function addIllness(bird: Bird, date: string, note: string): Bird {
+  const entry: DatedNote = { id: createId(), date, note: note.trim() }
+  return { ...bird, illnesses: [entry, ...bird.illnesses] }
+}
+
+export function removeIllness(bird: Bird, id: string): Bird {
+  return { ...bird, illnesses: bird.illnesses.filter((item) => item.id !== id) }
+}
+
+export function addWeight(bird: Bird, date: string, grams: number): Bird {
+  const entry: WeightEntry = { id: createId(), date, grams }
+  const weights = [entry, ...bird.weights].sort((a, b) => b.date.localeCompare(a.date))
+  return { ...bird, weights }
+}
+
+export function removeWeight(bird: Bird, id: string): Bird {
+  return { ...bird, weights: bird.weights.filter((item) => item.id !== id) }
+}
+
+export function latestWeight(bird: Bird): WeightEntry | undefined {
+  return [...bird.weights].sort((a, b) => b.date.localeCompare(a.date))[0]
+}
+
+export function isSex(value: string): value is Sex {
+  return value === 'hahn' || value === 'henne' || value === 'unbekannt'
+}

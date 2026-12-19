@@ -1,0 +1,81 @@
+export type Sex = 'hahn' | 'henne' | 'unbekannt'
+
+export type FontSize = 'normal' | 'large'
+
+export type FoodStatus = 'erlaubt' | 'masse' | 'giftig'
+
+export interface DatedNote {
+  id: string
+  date: string
+  note: string
+}
+
+export interface WeightEntry {
+  id: string
+  date: string
+  grams: number
+}
+
+export interface Bird {
+  id: string
+  name: string
+  photoDataUrl?: string
+  sex: Sex
+  color: string
+  birthYear: string
+  withMeSince: string
+  ringNumber: string
+  illnesses: DatedNote[]
+  likes: string
+  dislikes: string
+  weights: WeightEntry[]
+  vetName: string
+  vetPhone: string
+  notes: string
+  isExample: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+export interface ChecklistState {
+  date: string
+  week: string
+  daily: Record<string, boolean>
+  weekly: Record<string, boolean>
+}
+
+export interface AppSettings {
+  fontSize: FontSize
+}
+
+export interface BackupPayload {
+  app: 'Wellenstube'
+  version: 1
+  exportedAt: string
+  birds: Bird[]
+  checklist: ChecklistState
+  settings: AppSettings
+}
+
+export interface FoodItem {
+  id: string
+  name: string
+  aliases: string[]
+  status: FoodStatus
+  explanation: string
+  tip: string
+}
+
+export interface GuideSection {
+  heading: string
+  paragraphs: string[]
+  bullets?: string[]
+}
+
+export interface GuideArticle {
+  slug: string
+  title: string
+  summary: string
+  sections: GuideSection[]
+  healthCallout?: boolean
+}
