@@ -121,6 +121,7 @@ img {
   margin: 0;
   font-size: 1.25rem;
   line-height: 1.2;
+  white-space: nowrap;
 }
 
 .brand p {
@@ -135,6 +136,11 @@ img {
   flex: 0 0 auto;
 }
 
+.font-toggle {
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
 .icon-btn,
 .font-toggle {
   border: 2px solid var(--primary);
@@ -144,6 +150,7 @@ img {
   padding: 8px 12px;
   font-weight: 700;
   cursor: pointer;
+  min-height: 48px;
 }
 
 .font-toggle[aria-pressed='true'] {
@@ -576,9 +583,40 @@ html.large-text .empty-hero .muted {
   display: none;
 }
 
-@media (max-width: 420px) {
-  html.large-text .brand p {
+@media (max-width: 520px) {
+  .topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "brand gear"
+      "font font";
+    align-items: center;
+    gap: 10px 12px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .brand {
+    grid-area: brand;
+    min-width: 0;
+  }
+
+  .brand p {
     display: none;
+  }
+
+  .topbar-actions {
+    display: contents;
+  }
+
+  .font-toggle {
+    grid-area: font;
+    width: 100%;
+    min-width: 48px;
+  }
+
+  .icon-btn {
+    grid-area: gear;
   }
 }
 
