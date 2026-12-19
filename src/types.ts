@@ -33,8 +33,24 @@ export interface Bird {
   vetPhone: string
   notes: string
   isExample: boolean
+  diary?: DiaryEntry[]
   createdAt: string
   updatedAt: string
+}
+
+export interface DiaryEntry {
+  id: string
+  date: string
+  text: string
+}
+
+export interface ReactionEntry {
+  id: string
+  birdId: string
+  date: string
+  exercisePath: string
+  exerciseTitle: string
+  reaction: 'ruhig' | 'naeher' | 'zurueck'
 }
 
 export interface ChecklistState {
@@ -69,6 +85,7 @@ export interface BackupPayload {
   emergency?: EmergencyContacts
   flockItems?: FlockCheckItem[]
   lastExercise?: LastExercise | null
+  reactions?: ReactionEntry[]
 }
 
 export interface FoodItem {

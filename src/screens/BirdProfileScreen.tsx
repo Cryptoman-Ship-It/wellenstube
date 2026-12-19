@@ -2,9 +2,17 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { BackButton } from '../components/BackButton'
 import { BirdAvatar } from '../components/BudgieArt'
+import { WeightChart } from '../components/WeightChart'
 import { useApp } from '../context/AppContext'
-import { latestWeight, persistWeight } from '../lib/birds'
+import {
+  latestWeight,
+  persistWeight,
+  persistWeightDelete,
+  persistWeightUpdate,
+} from '../lib/birds'
 import { ageFromBirthYear, formatGermanDate, sexLabel, todayIso } from '../lib/dates'
+import { weightDeltaLabel } from '../lib/weights'
+import type { WeightEntry } from '../types'
 
 export function BirdProfileScreen() {
   const { id } = useParams()
@@ -15,6 +23,7 @@ export function BirdProfileScreen() {
   const [weightDate, setWeightDate] = useState(todayIso())
   const [weightGrams, setWeightGrams] = useState('')
   const [weightMessage, setWeightMessage] = useState('')
+  const [editing, setEditing] = useState<WeightEntry | null>(null)
 
   if (!bird) {
     return (
@@ -39,6 +48,18 @@ export function BirdProfileScreen() {
     await refresh()
     setWeightGrams('')
     setWeightMessage('Das Gewicht ist gespeichert.')
+  }
+
+  async function saveEditedWeight() {
+    if (!bird || !editing) return
+    if (!Number.isFinite(editing.grams) || editing.grams <= 0) {
+      setWeightMessage('Bitte ein gültiges Gewicht eintragen.')
+      return
+    }
+    await persistWeightUpdate(bird.id, editing.id, editing.date, editing.grams)
+    await refresh()
+    setEditing(null)
+    setWeightMessage('Die Messung ist aktualisiert.')
   }
 
   return (
@@ -70,34 +91,20 @@ export function BirdProfileScreen() {
         ) : null}
         {bird.withMeSince ? <p>Bei mir seit: {formatGermanDate(bird.withMeSince)}</p> : null}
         {bird.ringNumber ? <p>Ringnummer: {bird.ringNumber}</p> : null}
-        {weight ? <p>Letztes Gewicht: {weight.grams} g am {formatGermanDate(weight.date)}</p> : null}
-      </section>
-
-      <section className="card stack">
-        <h2>Krankheiten & Besonderheiten</h2>
-        {bird.illnesses.length === 0 ? (
-          <p className="muted">Noch keine Einträge.</p>
-        ) : (
-          bird.illnesses.map((item) => (
-            <div key={item.id} className="plain-item">
-              <div>
-                <strong>{formatGermanDate(item.date)}</strong>
-                <p>{item.note}</p>
-              </div>
-            </div>
-          ))
-        )}
-      </section>
-
-      <section className="card stack">
-        <h2>Vorlieben</h2>
-        <p>{bird.likes || 'Noch nichts eingetragen.'}</p>
-        <h2>Mag er/sie nicht</h2>
-        <p>{bird.dislikes || 'Noch nichts eingetragen.'}</p>
       </section>
 
       <section className="card stack">
         <h2>Gewicht</h2>
+        {weight ? (
+          <>
+            <p>
+              Letztes Gewicht: {weight.grams} g am {formatGermanDate(weight.date)}
+            </p>
+            <p>Veränderung: {weightDeltaLabel(bird.weights)}</p>
+          </>
+        ) : (
+          <p className="muted">Noch kein Gewicht eingetragen.</p>
+        )}
         <p className="muted">Das Gewicht wird sofort gespeichert.</p>
         <div className="row-2">
           <div className="field">
@@ -121,19 +128,83 @@ export function BirdProfileScreen() {
           </div>
         </div>
         <button type="button" className="btn" onClick={() => void addProfileWeight()}>
-          Gewicht speichern
+          Speichern
         </button>
         {weightMessage ? <p className="success">{weightMessage}</p> : null}
-        {bird.weights.length === 0 ? (
-          <p className="muted">Noch kein Gewicht eingetragen.</p>
+        <WeightChart weights={bird.weights} />
+        {bird.weights.map((item) => (
+          <div key={item.id} className="history-item">
+            {editing?.id === item.id ? (
+              <div className="stack" style={{ flex: 1 }}>
+                <input
+                  type="date"
+                  value={editing.date}
+                  onChange={(event) => setEditing({ ...editing, date: event.target.value })}
+                />
+                <input
+                  inputMode="decimal"
+                  value={String(editing.grams)}
+                  onChange={(event) =>
+                    setEditing({
+                      ...editing,
+                      grams: Number.parseFloat(event.target.value.replace(',', '.')) || 0,
+                    })
+                  }
+                />
+                <button type="button" className="btn" onClick={() => void saveEditedWeight()}>
+                  Änderung speichern
+                </button>
+                <button type="button" className="btn ghost" onClick={() => setEditing(null)}>
+                  Abbrechen
+                </button>
+              </div>
+            ) : (
+              <>
+                <div>
+                  <strong>{item.grams} g</strong>
+                  <p className="muted">{formatGermanDate(item.date)}</p>
+                </div>
+                <div className="weight-row-actions">
+                  <button type="button" className="small-btn" onClick={() => setEditing(item)}>
+                    Bearbeiten
+                  </button>
+                  <button
+                    type="button"
+                    className="small-btn"
+                    onClick={() => {
+                      void persistWeightDelete(bird.id, item.id).then(() => refresh())
+                    }}
+                  >
+                    Löschen
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        ))}
+      </section>
+
+      <section className="card stack">
+        <h2>Krankheiten & Besonderheiten</h2>
+        {bird.illnesses.length === 0 ? (
+          <p className="muted">Noch keine Einträge.</p>
         ) : (
-          bird.weights.map((item) => (
+          bird.illnesses.map((item) => (
             <div key={item.id} className="plain-item">
-              <strong>{item.grams} g</strong>
-              <span>{formatGermanDate(item.date)}</span>
+              <div>
+                <strong>{formatGermanDate(item.date)}</strong>
+                <p>{item.note}</p>
+              </div>
             </div>
           ))
         )}
+      </section>
+
+      <section className="card stack">
+        <h2>Vorlieben</h2>
+        <p>{bird.likes || 'Noch nichts eingetragen.'}</p>
+        <h2>Mag er/sie nicht</h2>
+        <p>{bird.dislikes || 'Noch nichts eingetragen.'}</p>
       </section>
 
       <section className="card stack">

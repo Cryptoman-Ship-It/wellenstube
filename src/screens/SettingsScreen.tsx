@@ -1,7 +1,13 @@
 import { useState } from 'react'
 import { BackButton } from '../components/BackButton'
 import { useApp } from '../context/AppContext'
-import { exportBackup, importBackup, parseBackup, serializeBackup } from '../lib/backup'
+import {
+  exportBackup,
+  importBackup,
+  parseBackup,
+  serializeBackup,
+} from '../lib/backup'
+import { previewBackup, type BackupPreview } from '../lib/backupPreview'
 import { todayIso } from '../lib/dates'
 import { downloadTextFile } from '../lib/share'
 
@@ -10,6 +16,7 @@ export function SettingsScreen() {
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [pendingImport, setPendingImport] = useState<string | null>(null)
+  const [preview, setPreview] = useState<BackupPreview | null>(null)
 
   async function onSaveBackup() {
     setError('')
@@ -19,7 +26,7 @@ export function SettingsScreen() {
       serializeBackup(payload),
       'application/json',
     )
-    setMessage('Die Sicherung wurde gespeichert.')
+    setMessage('Die Sicherungsdatei wurde auf diesem Gerät gespeichert.')
   }
 
   async function onPickFile(file: File | undefined) {
@@ -28,10 +35,12 @@ export function SettingsScreen() {
     setMessage('')
     try {
       const text = await file.text()
-      parseBackup(text)
+      const payload = parseBackup(text)
       setPendingImport(text)
+      setPreview(previewBackup(payload))
     } catch (caught) {
       setPendingImport(null)
+      setPreview(null)
       setError(caught instanceof Error ? caught.message : 'Die Sicherung konnte nicht gelesen werden.')
     }
   }
@@ -42,7 +51,8 @@ export function SettingsScreen() {
       await importBackup(parseBackup(pendingImport))
       await refresh()
       setPendingImport(null)
-      setMessage('Die Sicherung wurde geladen.')
+      setPreview(null)
+      setMessage('Die Sicherung wurde wiederhergestellt.')
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Die Sicherung konnte nicht geladen werden.')
     }
@@ -76,28 +86,48 @@ export function SettingsScreen() {
         <p className="muted">
           Gerade sind {birds.length} {birds.length === 1 ? 'Vogel' : 'Vögel'} gespeichert.
         </p>
+        <p>
+          Speichert alle deine Vögel, Gewichte, Fotos und Notizen in einer Sicherungsdatei
+          auf diesem Gerät.
+        </p>
         <button type="button" className="btn" onClick={() => void onSaveBackup()}>
-          Sicherung speichern
+          Meine Vogeldaten sichern
         </button>
         <label className="btn ghost">
-          Sicherung laden
+          Sicherung wiederherstellen
           <input
             className="hidden-file"
             type="file"
-            accept="application/json,.json"
+            accept="application/json,.json,.wellenstube-sicherung.json"
             onChange={(event) => void onPickFile(event.target.files?.[0])}
           />
         </label>
-        {pendingImport ? (
-          <div className="note stack">
+        {preview ? (
+          <div className="note stack import-preview">
+            <h3>Import-Vorschau</h3>
             <p>
-              Beim Laden werden die aktuellen Vögel, Fotos und die Checkliste auf diesem
-              Gerät durch die Sicherung ersetzt.
+              Anzahl Vögel: {preview.birdCount}
+              {preview.birdNames.length ? ` (${preview.birdNames.join(', ')})` : ''}
+            </p>
+            <p>Anzahl Fotos: {preview.photoCount}</p>
+            <p>Anzahl Gewichtseinträge: {preview.weightCount}</p>
+            <p>Anzahl Tagebuch-/Übungseinträge: {preview.diaryCount}</p>
+            <p>Sicherungsdatum: {preview.exportedAtLabel}</p>
+            <p>
+              Beim Wiederherstellen werden die aktuellen Daten auf diesem Gerät durch
+              diese Sicherung ersetzt.
             </p>
             <button type="button" className="btn" onClick={() => void confirmImport()}>
-              Ja, Sicherung laden
+              Jetzt wiederherstellen
             </button>
-            <button type="button" className="btn ghost" onClick={() => setPendingImport(null)}>
+            <button
+              type="button"
+              className="btn ghost"
+              onClick={() => {
+                setPendingImport(null)
+                setPreview(null)
+              }}
+            >
               Abbrechen
             </button>
           </div>
@@ -107,20 +137,18 @@ export function SettingsScreen() {
       </section>
 
       <section className="card stack">
-        <h2>Datenschutz</h2>
+        <h2>Datenschutz & Hinweis</h2>
         <p>
-          Alle Daten bleiben lokal auf diesem Gerät. Es gibt keinen Server, kein Konto und
-          kein Tracking. Fotos werden nur hier gespeichert.
+          Vogelprofile, Fotos, Gewichte und Notfallnummern bleiben ausschließlich lokal
+          auf diesem Gerät. Nichts davon wird an einen Server geschickt.
         </p>
-      </section>
-
-      <section className="card stack">
-        <h2>Hinweis zur späteren Veröffentlichung</h2>
+        <p>
+          Die App selbst wird über GitHub Pages geladen. Beim Öffnen der Seite entstehen
+          dabei die üblichen Server-Zugriffsprotokolle von GitHub.
+        </p>
         <p>
           Die Texte in Wellenstube sind eine freundliche Alltagshilfe und ersetzen keinen
-          Tierarztbesuch. Vor einer späteren Veröffentlichung in einem Store braucht es
-          noch eine fachliche Prüfung und ein Impressum. Die App ist derzeit nicht
-          veröffentlicht.
+          Tierarztbesuch.
         </p>
       </section>
     </div>

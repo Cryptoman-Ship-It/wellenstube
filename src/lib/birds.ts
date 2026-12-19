@@ -124,6 +124,18 @@ export function removeWeight(bird: Bird, id: string): Bird {
   return { ...bird, weights: bird.weights.filter((item) => item.id !== id) }
 }
 
+export function updateWeight(
+  bird: Bird,
+  id: string,
+  date: string,
+  grams: number,
+): Bird {
+  const weights = bird.weights
+    .map((item) => (item.id === id ? { ...item, date, grams } : item))
+    .sort((a, b) => b.date.localeCompare(a.date))
+  return { ...bird, weights }
+}
+
 export function latestWeight(bird: Bird): WeightEntry | undefined {
   return [...bird.weights].sort((a, b) => b.date.localeCompare(a.date))[0]
 }
@@ -142,6 +154,27 @@ export async function persistWeight(
     throw new Error('Dieser Vogel wurde nicht gefunden.')
   }
   return saveBird(addWeight(bird, date, grams))
+}
+
+export async function persistWeightUpdate(
+  birdId: string,
+  weightId: string,
+  date: string,
+  grams: number,
+): Promise<Bird> {
+  const bird = await getBird(birdId)
+  if (!bird) {
+    throw new Error('Dieser Vogel wurde nicht gefunden.')
+  }
+  return saveBird(updateWeight(bird, weightId, date, grams))
+}
+
+export async function persistWeightDelete(birdId: string, weightId: string): Promise<Bird> {
+  const bird = await getBird(birdId)
+  if (!bird) {
+    throw new Error('Dieser Vogel wurde nicht gefunden.')
+  }
+  return saveBird(removeWeight(bird, weightId))
 }
 
 export function isSex(value: string): value is Sex {

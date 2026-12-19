@@ -4,6 +4,7 @@ import { BackButton } from '../components/BackButton'
 import { BirdAvatar } from '../components/BudgieArt'
 import { useApp } from '../context/AppContext'
 import { latestWeight } from '../lib/birds'
+import { weightDeltaLabel } from '../lib/weights'
 import { ageFromBirthYear, formatGermanDate, sexLabel } from '../lib/dates'
 import { shareOrCopyText } from '../lib/share'
 import type { Bird } from '../types'
@@ -89,6 +90,7 @@ export function VetSheetScreen() {
             </p>
           ))
         )}
+        {bird.weights.length > 1 ? <p>Letzte Veränderung: {weightDeltaLabel(bird.weights)}</p> : null}
       </section>
 
       <section className="card stack">

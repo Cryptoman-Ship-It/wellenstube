@@ -112,6 +112,7 @@ function normalizeBird(value: unknown): Bird {
     vetPhone: typeof bird.vetPhone === 'string' ? bird.vetPhone : '',
     notes: typeof bird.notes === 'string' ? bird.notes : '',
     isExample: Boolean(bird.isExample),
+    diary: Array.isArray(bird.diary) ? bird.diary : [],
     createdAt: typeof bird.createdAt === 'string' ? bird.createdAt : now,
     updatedAt: typeof bird.updatedAt === 'string' ? bird.updatedAt : now,
   }
