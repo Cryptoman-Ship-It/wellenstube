@@ -86,6 +86,13 @@ export function BirdFormScreen() {
       <BackButton fallback={isEdit ? `/vogel/${bird.id}` : '/'} />
       <h2 className="page-title">{title}</h2>
       <p className="lead">Nur der Name ist Pflicht. Alles andere kannst du später ergänzen.</p>
+      {!isEdit ? (
+        <p className="note">
+          Ein neuer Vogel bleibt zuerst in einem eigenen Käfig, mindestens 2 Wochen,
+          besser bis zu 6 Wochen. Vor dem Zusammenführen gehört eine Untersuchung beim
+          vogelkundigen Tierarzt dazu.
+        </p>
+      ) : null}
 
       <section className="card stack">
         <div className="section-head">
@@ -135,6 +142,10 @@ export function BirdFormScreen() {
             <option value="henne">Henne</option>
             <option value="unbekannt">Unbekannt</option>
           </select>
+          <p className="muted">
+            Hinweis: Beim Hahn ist die Wachshaut oft kräftig blau, bei der Henne oft
+            braun. Es gibt Ausnahmen.
+          </p>
         </div>
 
         <div className="field">

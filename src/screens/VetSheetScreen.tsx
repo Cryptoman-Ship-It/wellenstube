@@ -104,6 +104,7 @@ export function VetSheetScreen() {
 
       <section className="card stack">
         <h2>Tierarzt</h2>
+        <p>Bitte einen vogelkundigen Fachtierarzt aufsuchen.</p>
         <p>{bird.vetName || 'nicht angegeben'}</p>
         <p>{bird.vetPhone || 'keine Telefonnummer'}</p>
       </section>

@@ -6,6 +6,8 @@ export const DAILY_CHECKLIST_ITEMS = [
   { id: 'food', label: 'Frisches Futter' },
   { id: 'health', label: 'Kurzer Gesundheits-Check' },
   { id: 'flight', label: 'Freiflug & Beschäftigung' },
+  { id: 'bath', label: 'Bademöglichkeit anbieten' },
+  { id: 'stations', label: 'Futter und Wasser für jeden Vogel' },
 ] as const
 
 export const WEEKLY_CHECKLIST_ITEMS = [

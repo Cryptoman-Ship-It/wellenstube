@@ -41,6 +41,10 @@ export function BirdProfileScreen() {
           {sexLabel(bird.sex)}
           {bird.color ? ` · ${bird.color}` : ''}
         </p>
+        <p className="muted">
+          Hinweis zur Wachshaut: Beim Hahn ist sie oft kräftig blau, bei der Henne oft
+          braun. Es gibt Ausnahmen, zum Beispiel bei manchen Farbschlägen.
+        </p>
         {bird.birthYear ? (
           <p>
             Geburtsjahr: {bird.birthYear}
@@ -91,6 +95,10 @@ export function BirdProfileScreen() {
 
       <section className="card stack">
         <h2>Tierarzt</h2>
+        <p className="muted">
+          Bitte einen vogelkundigen Fachtierarzt wählen. Nicht jede Kleintierpraxis
+          kennt sich mit Vögeln aus.
+        </p>
         <p>{bird.vetName || 'Noch keine Praxis eingetragen.'}</p>
         {bird.vetPhone ? (
           <a className="tel-link" href={`tel:${bird.vetPhone.replace(/\s+/g, '')}`}>

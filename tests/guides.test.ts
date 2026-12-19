@@ -1,0 +1,89 @@
+import { describe, expect, it } from 'vitest'
+import { KNOWLEDGE_GUIDES, TAMING_GUIDES, TRAINING_GUIDES } from '../src/data/guides'
+import { DAILY_CHECKLIST_ITEMS } from '../src/lib/checklistLogic'
+
+function articleText(slug: string): string {
+  const article = KNOWLEDGE_GUIDES.find((item) => item.slug === slug)
+  if (!article) return ''
+  return [
+    article.title,
+    article.summary,
+    article.disputed ?? '',
+    ...(article.more ?? []),
+    ...article.sections.flatMap((section) => [
+      section.heading,
+      ...section.paragraphs,
+      ...(section.bullets ?? []),
+      section.disputed ?? '',
+      ...(section.more ?? []),
+    ]),
+  ].join(' ')
+}
+
+describe('Wissen und Ratgeber', () => {
+  it('korrigiert Lebenserwartung, Paarhaltung, Käfig und Spiegel', () => {
+    const origin = articleText('herkunft')
+    expect(origin).toContain('10 bis 15')
+    expect(origin).toContain('5. Lebensjahr')
+    expect(origin).not.toContain('Typisch sind etwa 7 bis 10')
+    expect(origin).toContain('mindestens zu zweit')
+    expect(origin).not.toContain('besonders viel Ansprache')
+
+    const housing = articleText('haltung')
+    expect(housing).toContain('4 m²')
+    expect(housing).toContain('2 m')
+    expect(housing).toContain('Zoofachhandel')
+    expect(housing).toContain('Spiegel und Plastikvögel gehören nicht in den Käfig')
+    expect(housing).toContain('18 bis 20')
+    expect(housing).toContain('Sandpapier')
+  })
+
+  it('nimmt die neuen Sicherheitsthemen und den Tierarzt auf', () => {
+    expect(KNOWLEDGE_GUIDES.some((article) => article.slug === 'sicherheit')).toBe(true)
+    expect(KNOWLEDGE_GUIDES.some((article) => article.slug === 'tierarzt')).toBe(true)
+
+    const safety = articleText('sicherheit')
+    expect(safety).toContain('Teflon')
+    expect(safety).toContain('Raclette')
+    expect(safety).toContain('Zink')
+    expect(safety).toContain('Blei')
+    expect(safety).toContain('Efeu')
+
+    const health = articleText('gesundheit')
+    expect(health).toContain('unverdaute Körner')
+    expect(health).toContain('Megabakterien')
+
+    const vet = articleText('tierarzt')
+    expect(vet).toContain('vogelkundigen Fachtierarzt')
+    expect(vet).toContain('6 Wochen')
+
+    for (const slug of ['sicherheit', 'gesundheit', 'tierarzt']) {
+      expect(KNOWLEDGE_GUIDES.find((article) => article.slug === slug)?.healthCallout).toBe(
+        true,
+      )
+    }
+  })
+
+  it('markiert unsichere Wissensthemen mit besonderem Vermerk', () => {
+    const flagged = [
+      articleText('herkunft'),
+      articleText('haltung'),
+      articleText('sicherheit'),
+      TRAINING_GUIDES.find((article) => article.slug === 'sprechen')?.disputed ?? '',
+      TAMING_GUIDES.find((article) => article.slug === 'koerpersprache')
+        ?.sections.find((section) => section.heading === 'Füttern unter Partnern')
+        ?.disputed ?? '',
+    ].join(' ')
+
+    expect(flagged).toContain('Durchschnittsalter ist nur geschätzt')
+    expect(flagged).toContain('UVB')
+    expect(flagged).toContain('Spiegel')
+    expect(flagged).toContain('Golliwoog')
+    expect(TRAINING_GUIDES.find((article) => article.slug === 'sprechen')?.disputed).toBeTruthy()
+  })
+
+  it('ergänzt die Tagesliste um Baden und Näpfe je Vogel', () => {
+    expect(DAILY_CHECKLIST_ITEMS.some((item) => item.id === 'bath')).toBe(true)
+    expect(DAILY_CHECKLIST_ITEMS.some((item) => item.id === 'stations')).toBe(true)
+  })
+})

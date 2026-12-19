@@ -62,10 +62,10 @@ export function HomeScreen() {
               </div>
             </Link>
           ))}
-          {birds.length === 1 ? (
+          {birds.length < 2 ? (
             <p className="pair-note">
-              Wellensittiche leben am liebsten mindestens zu zweit. Ein Partner gibt
-              Nähe, Ansprache und Sicherheit.
+              Wellensittiche gehören mindestens zu zweit. Einzelhaltung ist nicht
+              artgerecht. Ein Partner gibt Nähe, Ansprache und Sicherheit.
             </p>
           ) : null}
           <Link className="btn" to="/vogel/neu">

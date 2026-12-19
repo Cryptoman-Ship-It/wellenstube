@@ -1,9 +1,39 @@
 import { Link, useParams } from 'react-router-dom'
 import { BackButton } from '../components/BackButton'
 import { HealthCallout } from '../components/HealthCallout'
+import { InfoDisclosure } from '../components/InfoDisclosure'
 import { TabHero } from '../components/TabHero'
 import { KNOWLEDGE_GUIDES, TAMING_GUIDES, TRAINING_GUIDES } from '../data/guides'
 import type { GuideArticle } from '../types'
+
+function hasArticleInfo(article: GuideArticle): boolean {
+  return Boolean(article.more?.length || article.disputed || article.source)
+}
+
+function GuideCard({ article, to }: { article: GuideArticle; to: string }) {
+  const link = (
+    <Link className="guide-card-link" to={to}>
+      <h2>{article.title}</h2>
+      <p className="muted">{article.summary}</p>
+    </Link>
+  )
+
+  if (!hasArticleInfo(article)) {
+    return (
+      <article className="guide-card">
+        {link}
+      </article>
+    )
+  }
+
+  return (
+    <article className="guide-card">
+      <InfoDisclosure leading={link} disputed={article.disputed} source={article.source}>
+        {article.more?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+      </InfoDisclosure>
+    </article>
+  )
+}
 
 function GuideList({
   title,
@@ -28,12 +58,7 @@ function GuideList({
         <p className="lead">{lead}</p>
       </div>
       {articles.map((article) => (
-        <Link key={article.slug} className="guide-card" to={`${basePath}/${article.slug}`}>
-          <div>
-            <h2>{article.title}</h2>
-            <p className="muted">{article.summary}</p>
-          </div>
-        </Link>
+        <GuideCard key={article.slug} article={article} to={`${basePath}/${article.slug}`} />
       ))}
     </div>
   )
@@ -61,23 +86,46 @@ function GuideDetail({
   return (
     <article className="stack guide-body">
       <BackButton fallback={fallback} />
-      <h2 className="page-title">{article.title}</h2>
+      {hasArticleInfo(article) ? (
+        <InfoDisclosure
+          leading={<h2 className="page-title">{article.title}</h2>}
+          disputed={article.disputed}
+          source={article.source}
+        >
+          {article.more?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+        </InfoDisclosure>
+      ) : (
+        <h2 className="page-title">{article.title}</h2>
+      )}
       <p className="lead">{article.summary}</p>
-      {article.sections.map((section) => (
-        <section key={section.heading} className="card">
-          <h2>{section.heading}</h2>
-          {section.paragraphs.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
-          {section.bullets ? (
-            <ul>
-              {section.bullets.map((bullet) => (
-                <li key={bullet}>{bullet}</li>
-              ))}
-            </ul>
-          ) : null}
-        </section>
-      ))}
+      {article.sections.map((section) => {
+        const hasMore = Boolean(section.more?.length || section.disputed || section.source)
+        return (
+          <section key={section.heading} className="card">
+            {hasMore ? (
+              <InfoDisclosure
+                leading={<h2>{section.heading}</h2>}
+                disputed={section.disputed}
+                source={section.source}
+              >
+                {section.more?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+              </InfoDisclosure>
+            ) : (
+              <h2>{section.heading}</h2>
+            )}
+            {section.paragraphs.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+            {section.bullets ? (
+              <ul>
+                {section.bullets.map((bullet) => (
+                  <li key={bullet}>{bullet}</li>
+                ))}
+              </ul>
+            ) : null}
+          </section>
+        )
+      })}
       {article.healthCallout ? <HealthCallout /> : null}
     </article>
   )
@@ -126,15 +174,12 @@ export function KnowledgeScreen() {
       />
       <div>
         <h2 className="page-title">Wissen</h2>
-        <p className="lead">Kurze Texte zum Nachlesen, in ruhiger Sprache.</p>
+        <p className="lead">
+          Kurze Texte zum Nachlesen. Tippe auf das !, wenn du mehr Hintergrund brauchst.
+        </p>
       </div>
       {KNOWLEDGE_GUIDES.map((article) => (
-        <Link key={article.slug} className="guide-card" to={`/wissen/${article.slug}`}>
-          <div>
-            <h2>{article.title}</h2>
-            <p className="muted">{article.summary}</p>
-          </div>
-        </Link>
+        <GuideCard key={article.slug} article={article} to={`/wissen/${article.slug}`} />
       ))}
       <Link className="guide-card" to="/einstellungen">
         <div>

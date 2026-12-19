@@ -1,29 +1,34 @@
 import type { FoodItem } from '../types'
 
-export const FOODS: FoodItem[] = [
+const RAW_FOODS: FoodItem[] = [
   {
     id: 'koernerfutter',
     name: 'Körnerfutter',
     aliases: ['Koerner', 'Körnermischung', 'Grundfutter'],
     status: 'erlaubt',
+    summary: 'Tägliches Grundfutter, jeden Tag frisch nachfüllen.',
     explanation:
       'Eine gute Körnermischung ist das tägliche Grundfutter. Wellensittiche brauchen sie jeden Tag, nicht nur als Beilage.',
     tip: 'Fülle jeden Tag frisch nach und entferne leere Spelzen. Altes, muffiges Futter bitte wegwerfen.',
+    source: 'Deutscher Tierschutzbund',
   },
   {
     id: 'kolbenhirse',
     name: 'Kolbenhirse',
     aliases: ['Hirse', 'Hirsekolben', 'Leckerli'],
     status: 'masse',
+    summary: 'Beliebtes Leckerli, nicht das Hauptfutter.',
     explanation:
       'Kolbenhirse schmeckt den meisten Wellensittichen sehr gut. Sie ist aber eher ein Leckerli als das Hauptfutter.',
     tip: 'Nutze kleine Stücke zum Zähmen. Als Dauerfutter macht zu viel Hirse dick und einseitig.',
+    source: 'Deutscher Tierschutzbund',
   },
   {
     id: 'gurke',
     name: 'Gurke',
     aliases: ['Salatgurke', 'Schlangengurke'],
     status: 'erlaubt',
+    summary: 'Mildes, wasserreiches Frischfutter für den Alltag.',
     explanation:
       'Gurke ist mild, wasserreich und wird oft gern angenommen. Sie eignet sich gut als tägliches Frischfutter.',
     tip: 'Wasche die Gurke gründlich und biete kleine Stücke an. Reste am Abend aus dem Käfig nehmen.',
@@ -33,6 +38,7 @@ export const FOODS: FoodItem[] = [
     name: 'Möhre',
     aliases: ['Karotte', 'Moehre', 'Möhrengrün'],
     status: 'erlaubt',
+    summary: 'Bewährtes Gemüse, auch das Grün in kleinen Mengen.',
     explanation:
       'Möhren sind ein bewährtes Gemüse für Wellensittiche. Auch das Grün darf in kleinen Mengen mit dabei sein.',
     tip: 'Raspel die Möhre fein oder stecke ein Stück an eine Futterklammer. Bio-Ware gründlich waschen.',
@@ -42,6 +48,7 @@ export const FOODS: FoodItem[] = [
     name: 'Apfel ohne Kerne',
     aliases: ['Apfel', 'Apfelstück'],
     status: 'masse',
+    summary: 'Kleine Obstgabe ohne Kerngehäuse, nur sparsam.',
     explanation:
       'Apfel ohne Kerngehäuse ist als kleine Obstgabe in Ordnung. Obst enthält aber viel Zucker.',
     tip: 'Nur das Fruchtfleisch geben, höchstens ein- bis zweimal pro Woche ein kleines Stück. Kerne immer entfernen.',
@@ -51,6 +58,7 @@ export const FOODS: FoodItem[] = [
     name: 'Brokkoli',
     aliases: ['Broccoli'],
     status: 'erlaubt',
+    summary: 'Geeignetes Gemüse, kleine Röschen gut zum Knabbern.',
     explanation:
       'Brokkoli wird von vielen Fachstellen als geeignetes Gemüse genannt. Kleine Röschen sind gut zu knabbern.',
     tip: 'Gründlich waschen und nur kleine Mengen anbieten. Wenn der Kot stark riecht oder weicher wird, pausieren.',
@@ -60,15 +68,18 @@ export const FOODS: FoodItem[] = [
     name: 'Basilikum',
     aliases: ['Basil'],
     status: 'masse',
+    summary: 'Nur selten, wegen der ätherischen Öle.',
     explanation:
       'Basilikum ist ungiftig, enthält aber ätherische Öle. Deshalb nur selten und in kleinen Mengen.',
     tip: 'Ein paar Blättchen reichen. Nur ungespritzte Kräuter aus dem Garten oder Bio-Anbau verwenden.',
+    source: 'Birds-Online',
   },
   {
     id: 'loewenzahn',
     name: 'Löwenzahn',
     aliases: ['Loewenzahn', 'Pusteblume', 'Kuhblume'],
     status: 'erlaubt',
+    summary: 'Wertvolles Wildkraut von ungespritzten Wiesen.',
     explanation:
       'Löwenzahn ist ein wertvolles Wildkraut. Blätter und Blüten werden von vielen Wellensittichen gern gefressen.',
     tip: 'Nur von ungespritzten Wiesen sammeln, fern von Straßen und Hundewiesen. Vor dem Füttern gründlich waschen.',
@@ -78,6 +89,7 @@ export const FOODS: FoodItem[] = [
     name: 'Vogelmiere',
     aliases: ['Vogelmiere Kraut', 'Hühnerdarm'],
     status: 'erlaubt',
+    summary: 'Klassisches, gut verträgliches Grünfutter.',
     explanation:
       'Vogelmiere ist ein klassisches, gut verträgliches Grünfutter. Viele Vögel knabbern sie besonders gern.',
     tip: 'Frisch sammeln oder kaufen, waschen und welkes Kraut rasch entfernen.',
@@ -87,24 +99,33 @@ export const FOODS: FoodItem[] = [
     name: 'Petersilie',
     aliases: ['Petersilienkraut'],
     status: 'masse',
+    summary: 'Nur wenige Blättchen, keine großen Mengen.',
     explanation:
       'Petersilienkraut ist in kleinen Mengen üblich. Sehr große Mengen wären ungünstig, die Wurzel gehört nicht ins Futter.',
     tip: 'Ein paar Blättchen reichen. Keine Petersilienwurzel und keine großen Sträuße anbieten.',
+    disputed:
+      'Petersilie enthält Apiol und Myristicin. Birds-Online hält kleine Mengen für unbedenklich, andere Ratgeber nennen sie giftig. Die Menge entscheidet.',
+    source: 'Birds-Online',
   },
   {
     id: 'golliwoog',
     name: 'Golliwoog',
     aliases: ['Callisia', 'Schönpolster', 'Kriechendes Schönpolster'],
     status: 'erlaubt',
+    summary: 'Beliebte Futterpflanze, nur ohne Dünger und Spritzmittel.',
     explanation:
       'Golliwoog ist eine beliebte Futterpflanze. Blätter, Stängel und Blüten dürfen geknabbert werden.',
     tip: 'Nur Pflanzen mit Kennzeichnung als Tierfutter verwenden. Erde und Wurzeln abdecken, damit kein Dünger aufgenommen wird.',
+    disputed:
+      'Giftpflanzen-Listen unterscheiden sich, viele Zimmerpflanzen sind nicht untersucht. Golliwoog gilt als Futterpflanze, aber nur ohne Dünger und Pflanzenschutzmittel.',
+    source: 'Birds-Online',
   },
   {
     id: 'zucchini',
     name: 'Zucchini',
     aliases: ['Zucchino'],
     status: 'erlaubt',
+    summary: 'Mildes Gemüse für den täglichen Frischfutter-Teller.',
     explanation:
       'Zucchini ist mildes Gemüse und eignet sich gut für den täglichen Frischfutter-Teller.',
     tip: 'Roh und gewaschen in kleinen Stücken anbieten. Weiche Reste am Abend entfernen.',
@@ -114,6 +135,7 @@ export const FOODS: FoodItem[] = [
     name: 'Paprika',
     aliases: ['Paprikaschote', 'Gemüsepaprika'],
     status: 'erlaubt',
+    summary: 'Milde Gemüsepaprika ja, scharfe Chilis nein.',
     explanation:
       'Paprika ist vitaminreich und wird oft gern angenommen. Scharfe Chilis gehören nicht dazu.',
     tip: 'Nur milde Gemüsepaprika verwenden, Kerne und Stiel entfernen, gründlich waschen.',
@@ -123,6 +145,7 @@ export const FOODS: FoodItem[] = [
     name: 'Banane',
     aliases: ['Banane Stück'],
     status: 'masse',
+    summary: 'Süß und klebrig, nur als seltene Kleinigkeit.',
     explanation:
       'Banane ist ungiftig, aber süß und klebrig. Sie eignet sich nur als seltene Kleinigkeit.',
     tip: 'Ein winziges Stück reicht. Danach Schnabel und Gefieder im Blick behalten, falls etwas kleben bleibt.',
@@ -132,6 +155,7 @@ export const FOODS: FoodItem[] = [
     name: 'Erdbeere',
     aliases: ['Erdbeeren'],
     status: 'masse',
+    summary: 'Seltene Obstgabe, nicht täglich.',
     explanation:
       'Erdbeeren sind als seltene Obstgabe möglich. Wie anderes Obst sollten sie nicht täglich auf dem Plan stehen.',
     tip: 'Gründlich waschen, das Grün entfernen und nur ein kleines Stück geben.',
@@ -141,6 +165,7 @@ export const FOODS: FoodItem[] = [
     name: 'Weintrauben',
     aliases: ['Trauben', 'Weintraube'],
     status: 'masse',
+    summary: 'Süß, nur selten und in sehr kleinen Mengen.',
     explanation:
       'Weintrauben sind süß. Sie dürfen nur selten und in sehr kleinen Mengen angeboten werden.',
     tip: 'Waschen, halbieren und Kerne entfernen, falls welche drin sind. Lieber Beeren mit weniger Zucker wählen.',
@@ -150,24 +175,31 @@ export const FOODS: FoodItem[] = [
     name: 'Eisbergsalat',
     aliases: ['Eisberg', 'Salat'],
     status: 'masse',
+    summary: 'Viel Wasser, wenig Nährstoffe, nur selten.',
     explanation:
       'Eisbergsalat ist nicht giftig, enthält aber viel Wasser und wenig Nährstoffe. Der Kot kann danach flüssiger wirken.',
     tip: 'Nur selten und wenig geben. Besser sind nährstoffreichere Blätter wie Endivie oder Kräuter.',
+    disputed:
+      'Eisbergsalat und Kopfsalat haben wenig Nährstoffe. Der Nitratgehalt hängt vom Anbau ab. Gelb passt, eine feste Menge gibt es nicht.',
   },
   {
     id: 'spinat',
     name: 'Spinat',
     aliases: ['Spinatblaetter'],
     status: 'masse',
+    summary: 'Wegen Oxalsäure nur selten und wenig.',
     explanation:
       'Spinat enthält Oxalsäure. Deshalb nur selten und in kleinen Mengen, nicht bei bekannten Nierenproblemen.',
     tip: 'Junge Blätter waschen und nur ein wenig anbieten. Im Zweifel lieber Gurke oder Möhre wählen.',
+    disputed:
+      'Spinat und Mangold enthalten Oxalsäure. Wie viel davon Wellensittichen schadet, ist nicht genau untersucht. Die Vorsicht ist sinnvoll, feste Grenzwerte gibt es nicht.',
   },
   {
     id: 'kresse',
     name: 'Kresse',
     aliases: ['Gartenkresse'],
     status: 'erlaubt',
+    summary: 'Frisches Kraut, gut auf der Fensterbank zu ziehen.',
     explanation:
       'Kresse ist ein einfaches, frisches Kraut und lässt sich gut auf der Fensterbank ziehen.',
     tip: 'Nur ungedüngte oder als Futter gezogene Kresse verwenden und vor dem Füttern abspülen.',
@@ -177,6 +209,7 @@ export const FOODS: FoodItem[] = [
     name: 'Fenchel',
     aliases: ['Fenchelknolle', 'Fenchelgrün'],
     status: 'erlaubt',
+    summary: 'Wird oft gut vertragen, auch das Grün.',
     explanation:
       'Fenchel, auch das Grün, wird oft gut vertragen und bringt Abwechslung ins Frischfutter.',
     tip: 'Fein schneiden und in kleinen Mengen anbieten. Reste am Abend entfernen.',
@@ -186,6 +219,7 @@ export const FOODS: FoodItem[] = [
     name: 'Chinakohl',
     aliases: ['Chinakohlblatt'],
     status: 'erlaubt',
+    summary: 'Mildes Blattgemüse für die tägliche Frischkost.',
     explanation:
       'Chinakohl ist ein mildes Blattgemüse und eignet sich als Teil der täglichen Frischkost.',
     tip: 'Äußere Blätter entfernen, gründlich waschen und ein kleines Blatt anbieten.',
@@ -195,6 +229,7 @@ export const FOODS: FoodItem[] = [
     name: 'Birne ohne Kerne',
     aliases: ['Birne'],
     status: 'masse',
+    summary: 'Seltene Obstgabe ohne Kerngehäuse.',
     explanation:
       'Birne ohne Kerngehäuse ist als seltene Obstgabe möglich. Auch hier gilt: Zucker nur sparsam.',
     tip: 'Nur weiches Fruchtfleisch geben, Kerne und Gehäuse entfernen.',
@@ -203,25 +238,32 @@ export const FOODS: FoodItem[] = [
     id: 'kartoffel-gekocht',
     name: 'Gekochte Kartoffel',
     aliases: ['Kartoffel gekocht', 'Pellkartoffel'],
-    status: 'masse',
+    status: 'ungeeignet',
+    summary: 'Besser weglassen, der Nutzen ist fraglich.',
     explanation:
-      'Eine ungesalzene, gekochte Kartoffel ist in kleinen Mengen möglich. Roh ist die Kartoffel ungeeignet.',
-    tip: 'Ohne Salz und Gewürze kochen, abkühlen lassen und nur ein kleines Stück geben.',
+      'Eine gekochte Kartoffel gehört nicht zum sinnvollen Wellensittich-Futter. Der Nutzen ist fraglich, deshalb besser weglassen. Roh ist die Kartoffel giftig.',
+    tip: 'Lieber Körner, Gemüse und Kräuter anbieten. Keine gesalzene oder gewürzte Kartoffel vom Teller.',
+    disputed:
+      'Ob reife Tomate in kleinen Mengen in Ordnung ist, ist umstritten. Auch der Nutzen der gekochten Kartoffel ist fraglich; besser weglassen.',
   },
   {
     id: 'mangold',
     name: 'Mangold',
     aliases: ['Mangoldblatt'],
     status: 'masse',
+    summary: 'Nur sehr kleine Mengen, besser selten.',
     explanation:
       'Mangold kann in sehr kleinen Mengen gegeben werden. Wegen der Inhaltsstoffe besser selten, nicht bei Nierenproblemen.',
     tip: 'Nur ein kleines Blatt, gut gewaschen. Lieber öfter Möhre oder Gurke anbieten.',
+    disputed:
+      'Spinat und Mangold enthalten Oxalsäure. Wie viel davon Wellensittichen schadet, ist nicht genau untersucht. Die Vorsicht ist sinnvoll, feste Grenzwerte gibt es nicht.',
   },
   {
     id: 'hirtenseppel',
     name: 'Hirtentäschel',
     aliases: ['Hirtentaeschel', 'Hirtentäschelkraut'],
     status: 'erlaubt',
+    summary: 'Geeignetes Wildkraut von sauberen Stellen.',
     explanation:
       'Hirtentäschel gehört zu den geeigneten Wildkräutern für Wellensittiche.',
     tip: 'Nur von sauberen, ungespritzten Stellen sammeln und gründlich waschen.',
@@ -231,15 +273,54 @@ export const FOODS: FoodItem[] = [
     name: 'Wegerich',
     aliases: ['Spitzwegerich', 'Breitwegerich'],
     status: 'erlaubt',
+    summary: 'Robustes Wildkraut, oft gern angenommen.',
     explanation:
       'Wegerich ist ein robustes Wildkraut und wird oft gern angenommen.',
     tip: 'Sauber sammeln, waschen und nur frische Blätter anbieten.',
+  },
+  {
+    id: 'grit',
+    name: 'Grit und Sand',
+    aliases: ['Grit', 'Vogelsand', 'Mineralfutter', 'Sepia'],
+    status: 'masse',
+    summary: 'Für den Muskelmagen sparsam anbieten, nicht in großen Mengen.',
+    explanation:
+      'Grit oder Sand hilft dem Muskelmagen beim Zerkleinern der Körner. Kranke oder ausgehungerte Vögel können zu viel aufnehmen, deshalb sparsam anbieten. Eine Sepiaschale darf zusätzlich bereitstehen.',
+    tip: 'Eine kleine Menge in einem eigenen Napf reicht. Nicht mit dem Körnerfutter vermischen und nicht ständig nachschütten.',
+    disputed:
+      'Birds-Online hält Grit oder Sand für den Muskelmagen für nötig. Ein „Sandmagen“ durch zu viel Grit wird in Foren behauptet, ist aber umstritten. Kranke oder ausgehungerte Vögel können zu viel aufnehmen; sparsam anbieten.',
+    source: 'Birds-Online',
+  },
+  {
+    id: 'zitrus',
+    name: 'Zitrusfrüchte',
+    aliases: ['Orange', 'Mandarine', 'Zitrone', 'Grapefruit'],
+    status: 'ungeeignet',
+    summary: 'Lieber weglassen, die Quellen sind sich nicht einig.',
+    explanation:
+      'Zitrusfrüchte gehören nicht zum üblichen Wellensittich-Futter. Manche Ratgeber warnen wegen der Säure, andere erlauben winzige Mengen. Für den Alltag ist Weglassen die ruhigere Wahl.',
+    tip: 'Keine Orange, Mandarine oder Zitrone anbieten. Lieber Apfel ohne Kerne oder Beeren in Maßen.',
+    disputed:
+      'Zitrusfrüchte waren in dieser Prüfung nicht mit einer Fachquelle belegt. Manche Quellen raten wegen der Säure ab, andere erlauben kleine Mengen. Deshalb nur vorsichtig oder gar nicht aufnehmen.',
+  },
+  {
+    id: 'tomate-reif',
+    name: 'Reife Tomate',
+    aliases: ['Tomate', 'Kirschtomate'],
+    status: 'masse',
+    summary: 'Nur das reife Fruchtfleisch, im Zweifel weglassen.',
+    explanation:
+      'Grünes Tomatenkraut und unreife Tomaten sind giftig. Ob die reife Frucht in kleinen Mengen in Ordnung ist, ist umstritten. Im Zweifel lieber weglassen.',
+    tip: 'Keine Tomatenpflanze in Reichweite. Wenn überhaupt, nur ein winziges Stück reifes Fruchtfleisch ohne Grün.',
+    disputed:
+      'Tomatengrün und rohe Kartoffel stehen zu Recht auf Rot. Ob reife Tomate in kleinen Mengen in Ordnung ist, ist umstritten. Auch der Nutzen der gekochten Kartoffel ist fraglich; besser weglassen.',
   },
   {
     id: 'avocado',
     name: 'Avocado',
     aliases: ['Avocados'],
     status: 'giftig',
+    summary: 'Giftig, schon kleine Mengen können lebensgefährlich sein.',
     explanation:
       'Avocado ist für Wellensittiche giftig. Schon kleine Mengen können lebensgefährlich sein.',
     tip: 'Niemals anbieten, auch nicht ein winziges Stück vom Teller. Bei Verdacht sofort zum vogelkundigen Tierarzt.',
@@ -249,6 +330,7 @@ export const FOODS: FoodItem[] = [
     name: 'Schokolade',
     aliases: ['Kakao', 'Schoko'],
     status: 'giftig',
+    summary: 'Giftig, Vögel können die Stoffe nicht abbauen.',
     explanation:
       'Schokolade und Kakao enthalten Stoffe, die Vögel nicht abbauen können. Das ist lebensgefährlich.',
     tip: 'Süßigkeiten gehören nie in Reichweite. Auch Krümel vom Tisch sind tabu.',
@@ -258,6 +340,7 @@ export const FOODS: FoodItem[] = [
     name: 'Zwiebel',
     aliases: ['Zwiebeln', 'Lauchzwiebel roh'],
     status: 'giftig',
+    summary: 'Giftig, auch Reste in Speisen sind tabu.',
     explanation:
       'Zwiebeln können die roten Blutkörperchen schädigen. Das gilt auch für Reste in Speisen.',
     tip: 'Keine Zwiebel, kein Zwiebelpulver und keine Essensreste mit Zwiebel geben.',
@@ -267,15 +350,20 @@ export const FOODS: FoodItem[] = [
     name: 'Knoblauch',
     aliases: ['Knoblauchzehe'],
     status: 'giftig',
+    summary: 'Nicht füttern. Der genaue Grund ist nicht überall gleich belegt.',
     explanation:
-      'Knoblauch ist wie die Zwiebel für Vögel giftig und gehört nicht ins Futter.',
-    tip: 'Auch gewürzte Speisen mit Knoblauch sind ungeeignet. Im Zweifel weglassen.',
+      'Knoblauch gehört nicht ins Futter. Die Warnung stützt sich vor allem auf Erfahrungen bei anderen Tieren. Für Wellensittiche ist die Lage nicht so klar belegt. Im Zweifel weglassen.',
+    tip: 'Auch gewürzte Speisen mit Knoblauch weglassen. Lieber naturbelassenes Vogelfutter.',
+    disputed:
+      'Die Warnung vor Knoblauch kommt vor allem aus Studien an anderen Tieren wie Hund und Katze. Birds-Online führt dagegen Bärlauch als Küchenkraut. Weiter nicht füttern, den Grund aber vorsichtig formulieren.',
+    source: 'Birds-Online',
   },
   {
     id: 'kaffee',
     name: 'Kaffee',
     aliases: ['Koffein', 'Espresso'],
     status: 'giftig',
+    summary: 'Koffein ist für Wellensittiche giftig.',
     explanation:
       'Kaffee und andere koffeinhaltige Getränke sind für Wellensittiche giftig.',
     tip: 'Tassen nie offen stehen lassen, wenn der Vogel Freiflug hat.',
@@ -285,6 +373,7 @@ export const FOODS: FoodItem[] = [
     name: 'Alkohol',
     aliases: ['Bier', 'Wein', 'Schnaps'],
     status: 'giftig',
+    summary: 'Schon kleine Mengen können schweren Schaden anrichten.',
     explanation:
       'Alkohol ist für Vögel giftig. Schon kleine Mengen können schweren Schaden anrichten.',
     tip: 'Gläser und Flaschen während des Freiflugs wegräumen.',
@@ -293,27 +382,30 @@ export const FOODS: FoodItem[] = [
     id: 'salz',
     name: 'Salz',
     aliases: ['Salzig', 'Salzstange'],
-    status: 'giftig',
+    status: 'ungeeignet',
+    summary: 'Ungeeignet, Salz belastet die Nieren stark.',
     explanation:
-      'Salz belastet die Nieren von Vögeln stark. Schon wenig kann gefährlich sein.',
+      'Salz ist für Wellensittiche ungeeignet. Es belastet die Nieren stark. Schon wenig kann gefährlich sein. Das ist etwas anderes als ein klassisches Pflanzengift, bleibt aber klar auf Rot.',
     tip: 'Keine salzigen Snacks, keine gesalzenen Kartoffeln, kein Gebäck vom Tisch.',
   },
   {
     id: 'brot',
     name: 'Brot und Gebäck',
     aliases: ['Broetchen', 'Brötchen', 'Kuchen'],
-    status: 'giftig',
+    status: 'ungeeignet',
+    summary: 'Ungeeignet wegen Salz, Zucker und Hefe.',
     explanation:
-      'Brot, Brötchen und Gebäck sind oft gesalzen oder gewürzt. Für Wellensittiche ist das ungeeignet und riskant.',
+      'Brot, Brötchen und Gebäck sind für Wellensittiche ungeeignet. Oft stecken Salz, Zucker oder Hefe darin. Das ist nicht dasselbe wie ein Pflanzengift, gehört aber trotzdem nicht ins Futter.',
     tip: 'Kein Brot vom Frühstückstisch anbieten. Lieber Körner und frisches Gemüse.',
   },
   {
     id: 'gewuerze',
     name: 'Gewürzte Speisen',
     aliases: ['Gewuerze', 'Essensreste', 'Fertiggerichte'],
-    status: 'giftig',
+    status: 'ungeeignet',
+    summary: 'Ungeeignet, oft mit Salz, Zwiebel oder Fett.',
     explanation:
-      'Gewürze, Soßen und menschliche Essensreste sind für Vögel ungeeignet. Viele enthalten Salz, Zwiebel oder Fett.',
+      'Gewürze, Soßen und menschliche Essensreste sind für Vögel ungeeignet. Viele enthalten Salz, Zwiebel oder Fett. Deshalb Rot, auch wenn nicht jede Speise im strengen Sinn giftig ist.',
     tip: 'Nur naturbelassenes Vogelfutter geben. Im Zweifel weglassen.',
   },
   {
@@ -321,6 +413,7 @@ export const FOODS: FoodItem[] = [
     name: 'Apfelkerne',
     aliases: ['Apfelkern', 'Kerngehäuse'],
     status: 'giftig',
+    summary: 'Giftig, das Fruchtfleisch ohne Kerne ist etwas anderes.',
     explanation:
       'Apfelkerne enthalten Stoffe, die im Körper Blausäure freisetzen können. Das Fruchtfleisch ohne Kerne ist etwas anderes.',
     tip: 'Apfel immer schälen oder zumindest das Kerngehäuse vollständig entfernen.',
@@ -330,6 +423,7 @@ export const FOODS: FoodItem[] = [
     name: 'Kirschkerne und Obstkerne',
     aliases: ['Kirschkern', 'Pflaumenkern', 'Aprikosenkern', 'Steinobst'],
     status: 'giftig',
+    summary: 'Kerne von Steinobst sind giftig.',
     explanation:
       'Kerne von Kirschen, Pflaumen, Pfirsichen und Aprikosen sind giftig. Auch angebissene Kerne gehören nicht in den Käfig.',
     tip: 'Steinobst nur entkernt und selten als Obstgabe. Kerne sofort entsorgen.',
@@ -339,15 +433,17 @@ export const FOODS: FoodItem[] = [
     name: 'Rohe Kartoffel',
     aliases: ['Kartoffel roh', 'Kartoffelschale'],
     status: 'giftig',
+    summary: 'Giftig wegen Solanin, besonders grüne Stellen und Keime.',
     explanation:
       'Rohe Kartoffeln und besonders grüne Stellen oder Keime enthalten Solanin. Das ist giftig.',
-    tip: 'Keine rohen Kartoffeln, Schalen oder Keime anbieten. Nur eine ungesalzene gekochte Kartoffel wäre denkbar.',
+    tip: 'Keine rohen Kartoffeln, Schalen oder Keime anbieten. Auch die gekochte Kartoffel besser weglassen.',
   },
   {
     id: 'tomatengruen',
     name: 'Tomatengrün',
     aliases: ['Tomatenblaetter', 'Tomatenblätter', 'Tomatenstängel', 'unreife Tomate'],
     status: 'giftig',
+    summary: 'Blätter, Stängel und unreife Tomaten sind giftig.',
     explanation:
       'Blätter, Stängel und unreife grüne Tomaten enthalten Solanin und sind giftig.',
     tip: 'Keine Tomatenpflanze in Reichweite stellen. Im Zweifel die ganze Pflanze weglassen.',
@@ -357,24 +453,29 @@ export const FOODS: FoodItem[] = [
     name: 'Efeu',
     aliases: ['Hedera'],
     status: 'giftig',
+    summary: 'Giftige Zimmer- und Gartenpflanze.',
     explanation:
       'Efeu ist eine giftige Zimmer- und Gartenpflanze. Blätter und Beeren dürfen nicht angeknabbert werden.',
     tip: 'Efeu aus dem Vogelzimmer entfernen, bevor Freiflug beginnt.',
+    source: 'Birds-Online',
   },
   {
     id: 'weihnachtsstern',
     name: 'Weihnachtsstern',
     aliases: ['Poinsettie', 'Christstern'],
     status: 'giftig',
+    summary: 'Giftig, steht oft in der Adventszeit in Wohnungen.',
     explanation:
       'Der Weihnachtsstern ist giftig. Gerade in der Adventszeit steht er oft in Wohnungen.',
     tip: 'Die Pflanze außer Reichweite stellen oder besser ganz aus dem Vogelzimmer nehmen.',
+    source: 'Birds-Online',
   },
   {
     id: 'bohnen-roh',
     name: 'Rohe Bohnen',
     aliases: ['Bohnen', 'Hülsenfrüchte roh', 'Kidneybohnen'],
     status: 'giftig',
+    summary: 'Roh unverträglich, können schwere Beschwerden auslösen.',
     explanation:
       'Rohe Bohnen und viele rohe Hülsenfrüchte sind für Vögel unverträglich und können schwere Beschwerden auslösen.',
     tip: 'Keine rohen Bohnen anbieten. Auch Dosenbohnen und gewürzte Gerichte weglassen.',
@@ -384,8 +485,18 @@ export const FOODS: FoodItem[] = [
     name: 'Rhabarber',
     aliases: ['Rhabarberblatt'],
     status: 'giftig',
+    summary: 'Ungeeignet und giftig, besonders die Blätter.',
     explanation:
       'Rhabarber, besonders die Blätter, ist für Wellensittiche ungeeignet und giftig.',
     tip: 'Weder Stangen noch Blätter anbieten.',
   },
+]
+
+const FEATURED_IDS = ['gurke', 'petersilie', 'brot', 'avocado', 'kolbenhirse']
+
+export const FOODS: FoodItem[] = [
+  ...FEATURED_IDS.map((id) => RAW_FOODS.find((food) => food.id === id)).filter(
+    (food): food is FoodItem => Boolean(food),
+  ),
+  ...RAW_FOODS.filter((food) => !FEATURED_IDS.includes(food.id)),
 ]

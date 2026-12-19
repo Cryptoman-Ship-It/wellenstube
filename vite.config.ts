@@ -54,7 +54,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        cacheId: 'wellenstube-art-v2',
+        cacheId: 'wellenstube-art-v3',
         globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,jpeg,webp,woff,woff2,webmanifest}'],
         navigateFallback: 'index.html',
       },

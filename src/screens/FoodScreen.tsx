@@ -1,14 +1,15 @@
 import { useMemo, useState } from 'react'
+import { InfoDisclosure } from '../components/InfoDisclosure'
 import { StatusBadge } from '../components/StatusBadge'
 import { TabHero } from '../components/TabHero'
 import { FOODS } from '../data/foods'
-import { filterFoods, type FoodFilter } from '../lib/foodSearch'
+import { filterFoods, foodSummary, type FoodFilter } from '../lib/foodSearch'
 
-const FILTERS: { id: FoodFilter; label: string }[] = [
+const FILTERS: { id: FoodFilter; label: string; tone?: 'gruen' | 'gelb' | 'rot' }[] = [
   { id: 'alle', label: 'Alle' },
-  { id: 'erlaubt', label: '✓ Erlaubt' },
-  { id: 'masse', label: '! In Maßen' },
-  { id: 'giftig', label: '✕ Giftig' },
+  { id: 'erlaubt', label: 'Grün · Erlaubt', tone: 'gruen' },
+  { id: 'masse', label: 'Gelb · In Maßen', tone: 'gelb' },
+  { id: 'rot', label: 'Rot · Giftig / Ungeeignet', tone: 'rot' },
 ]
 
 export function FoodScreen() {
@@ -25,7 +26,8 @@ export function FoodScreen() {
       <div>
         <h2 className="page-title">Futterampel</h2>
         <p className="lead">
-          Suche ein Lebensmittel oder eine Pflanze. Jeder Eintrag zeigt Zeichen, Wort und Farbe.
+          Grün heißt erlaubt, Gelb heißt in Maßen, Rot heißt giftig oder ungeeignet.
+          Tippe auf das !, wenn du mehr lesen möchtest.
         </p>
       </div>
 
@@ -45,10 +47,17 @@ export function FoodScreen() {
           <button
             key={item.id}
             type="button"
-            className={filter === item.id ? 'pill active' : 'pill'}
+            className={[
+              'pill',
+              item.tone ? `pill-${item.tone}` : '',
+              filter === item.id ? 'active' : '',
+            ]
+              .filter(Boolean)
+              .join(' ')}
             aria-pressed={filter === item.id}
             onClick={() => setFilter(item.id)}
           >
+            {item.tone ? <span className={`traffic-dot ${item.tone}`} aria-hidden="true" /> : null}
             {item.label}
           </button>
         ))}
@@ -58,14 +67,22 @@ export function FoodScreen() {
 
       {results.map((food) => (
         <article key={food.id} className="food-card">
-          <header>
-            <h2>{food.name}</h2>
-            <StatusBadge status={food.status} />
-          </header>
-          <p>{food.explanation}</p>
-          <p className="note" style={{ marginTop: 12 }}>
-            Tipp: {food.tip}
-          </p>
+          <InfoDisclosure
+            disputed={food.disputed}
+            source={food.source}
+            leading={<h2>{food.name}</h2>}
+            footer={
+              <>
+                <div className="food-card-meta">
+                  <StatusBadge status={food.status} />
+                </div>
+                <p className="food-summary">{foodSummary(food)}</p>
+              </>
+            }
+          >
+            <p>{food.explanation}</p>
+            <p>Tipp: {food.tip}</p>
+          </InfoDisclosure>
         </article>
       ))}
 
@@ -74,7 +91,16 @@ export function FoodScreen() {
       ) : null}
 
       <section className="card stack">
-        <h2>Tägliche Fütterung & Hygiene</h2>
+        <InfoDisclosure
+          leading={<h2>Tägliche Fütterung & Hygiene</h2>}
+          disputed="Birds-Online hält Grit oder Sand für den Muskelmagen für nötig. Ein „Sandmagen“ durch zu viel Grit wird in Foren behauptet, ist aber umstritten. Kranke oder ausgehungerte Vögel können zu viel aufnehmen; sparsam anbieten."
+          source="Birds-Online, Deutscher Tierschutzbund"
+        >
+          <p>
+            Jeder Vogel braucht eine eigene Futter- und Wasserstelle. Grit oder Sand
+            sparsam in einem eigenen Napf anbieten, dazu eine Sepiaschale.
+          </p>
+        </InfoDisclosure>
         <p>
           Gib jeden Tag frisches Wasser und eine gute Körnermischung. Frischfutter darf in
           kleinen Mengen dazu, Obst nur sparsam.
@@ -82,9 +108,10 @@ export function FoodScreen() {
         <ul>
           <li>Wassernapf täglich leeren, heiß ausspülen und neu füllen.</li>
           <li>Futternäpfe von Spelzen und feuchten Resten befreien.</li>
-          <li>Grit oder eine Sepiaschale zur freien Verfügung anbieten.</li>
+          <li>Grit oder Sand sparsam anbieten, eine Sepiaschale darf bereitstehen.</li>
           <li>Kolbenhirse nur als Leckerli, nicht als Hauptfutter.</li>
           <li>Frisches Grün am Abend aus dem Käfig nehmen, bevor es verdirbt.</li>
+          <li>Für jeden Vogel eine eigene Futter- und Wasserstelle.</li>
         </ul>
         <p className="safety-note">
           Im Zweifel weglassen. Wenn du unsicher bist, ob etwas geeignet ist, füttere es

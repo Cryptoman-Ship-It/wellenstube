@@ -2,7 +2,7 @@ export type Sex = 'hahn' | 'henne' | 'unbekannt'
 
 export type FontSize = 'normal' | 'large'
 
-export type FoodStatus = 'erlaubt' | 'masse' | 'giftig'
+export type FoodStatus = 'erlaubt' | 'masse' | 'giftig' | 'ungeeignet'
 
 export interface DatedNote {
   id: string
@@ -64,12 +64,18 @@ export interface FoodItem {
   status: FoodStatus
   explanation: string
   tip: string
+  summary?: string
+  disputed?: string
+  source?: string
 }
 
 export interface GuideSection {
   heading: string
   paragraphs: string[]
   bullets?: string[]
+  more?: string[]
+  disputed?: string
+  source?: string
 }
 
 export interface GuideArticle {
@@ -78,4 +84,7 @@ export interface GuideArticle {
   summary: string
   sections: GuideSection[]
   healthCallout?: boolean
+  more?: string[]
+  disputed?: string
+  source?: string
 }
