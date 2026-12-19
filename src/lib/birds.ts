@@ -1,7 +1,8 @@
-import type { Bird, DatedNote, Sex, WeightEntry } from '../types'
+import type { Bird, DatedNote, ReactionEntry, Sex, WeightEntry } from '../types'
 import { todayIso } from './dates'
 import { getDb } from './db'
 import { createId } from './ids'
+import { latestSortedWeight } from './weights'
 
 export function createEmptyBird(partial?: Partial<Bird>): Bird {
   const now = new Date().toISOString()
@@ -97,6 +98,14 @@ export async function saveBird(bird: Bird): Promise<Bird> {
 export async function deleteBird(id: string): Promise<void> {
   const db = await getDb()
   await db.delete('birds', id)
+  const saved = await db.get('meta', 'reactions')
+  if (Array.isArray(saved)) {
+    const next = saved.filter((entry): entry is ReactionEntry => {
+      if (!entry || typeof entry !== 'object' || !('birdId' in entry)) return false
+      return (entry as ReactionEntry).birdId !== id
+    })
+    await db.put('meta', next, 'reactions')
+  }
 }
 
 export async function replaceAllBirds(birds: Bird[]): Promise<void> {
@@ -119,9 +128,13 @@ export function removeIllness(bird: Bird, id: string): Bird {
 }
 
 export function addWeight(bird: Bird, date: string, grams: number): Bird {
-  const entry: WeightEntry = { id: createId(), date, grams }
-  const weights = [entry, ...bird.weights].sort((a, b) => b.date.localeCompare(a.date))
-  return { ...bird, weights }
+  const entry: WeightEntry = {
+    id: createId(),
+    date,
+    grams,
+    createdAt: new Date().toISOString(),
+  }
+  return { ...bird, weights: [...bird.weights, entry] }
 }
 
 export function removeWeight(bird: Bird, id: string): Bird {
@@ -134,14 +147,14 @@ export function updateWeight(
   date: string,
   grams: number,
 ): Bird {
-  const weights = bird.weights
-    .map((item) => (item.id === id ? { ...item, date, grams } : item))
-    .sort((a, b) => b.date.localeCompare(a.date))
+  const weights = bird.weights.map((item) =>
+    item.id === id ? { ...item, date, grams, createdAt: item.createdAt } : item,
+  )
   return { ...bird, weights }
 }
 
 export function latestWeight(bird: Bird): WeightEntry | undefined {
-  return [...bird.weights].sort((a, b) => b.date.localeCompare(a.date))[0]
+  return latestSortedWeight(bird.weights)
 }
 
 export function realBirdCount(birds: Bird[]): number {

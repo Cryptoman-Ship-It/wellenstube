@@ -146,7 +146,31 @@ export function shouldShowWeighPrompt(options: {
   if (weekdayKey(now) !== options.weighDay) return false
   if (options.dismissedDate === todayIso(now)) return false
   const today = todayIso(now)
-  const realBirds = options.birds.filter((bird) => !bird.isExample)
-  if (realBirds.length === 0) return false
-  return !realBirds.some((bird) => bird.weights.some((entry) => entry.date === today))
+  return remainingWeighBirds(options.birds, today).length > 0
+}
+
+export function remainingWeighBirds(birds: Bird[], today = todayIso()): Bird[] {
+  return birds.filter(
+    (bird) => !bird.isExample && !bird.weights.some((entry) => entry.date === today),
+  )
+}
+
+export function weighPromptText(birds: Bird[], today = todayIso()): string {
+  const remaining = remainingWeighBirds(birds, today)
+  const realCount = birds.filter((bird) => !bird.isExample).length
+  if (remaining.length === 0) return ''
+  if (remaining.length === realCount) {
+    return 'Heute ist dein Wiegetag — möchtest du kurz wiegen?'
+  }
+  const names = remaining.map((bird) => bird.name)
+  if (names.length === 1) return `Heute noch ${names[0]} wiegen`
+  if (names.length === 2) return `Heute noch ${names[0]} und ${names[1]} wiegen`
+  return `Heute noch ${names.slice(0, -1).join(', ')} und ${names.at(-1)} wiegen`
+}
+
+export function diaryTitle(name: string): string {
+  const trimmed = name.trim()
+  if (!trimmed) return 'Tagebuch'
+  if (/[szxß]$/i.test(trimmed)) return `${trimmed}’ Tagebuch`
+  return `${trimmed}s Tagebuch`
 }

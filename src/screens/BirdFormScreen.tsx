@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { BackButton } from '../components/BackButton'
 import { BirdAvatar } from '../components/BudgieArt'
-import { useApp } from '../context/AppContext'
+import { useApp } from '../context/useApp'
 import {
   addIllness,
   addWeight,
@@ -13,6 +13,8 @@ import {
   validateBirdName,
 } from '../lib/birds'
 import { formatGermanDate, todayIso } from '../lib/dates'
+import { formatGermanGrams, parseWeightGrams } from '../lib/weightInput'
+import { sortedWeights } from '../lib/weights'
 import { compressImageFile } from '../lib/photos'
 import type { Bird, Sex } from '../types'
 
@@ -287,8 +289,12 @@ export function BirdFormScreen() {
           type="button"
           className="btn ghost"
           onClick={() => {
-            const grams = Number.parseFloat(weightGrams.replace(',', '.'))
-            if (!Number.isFinite(grams) || grams <= 0) return
+            const grams = parseWeightGrams(weightGrams)
+            if (grams === null) {
+              setError('Bitte ein Gewicht in Gramm eintragen, zum Beispiel 39,5.')
+              return
+            }
+            setError('')
             void (async () => {
               const next = addWeight(bird, weightDate, grams)
               setBird(next)
@@ -302,10 +308,10 @@ export function BirdFormScreen() {
         >
           Gewicht eintragen
         </button>
-        {bird.weights.map((item) => (
+        {sortedWeights(bird.weights).map((item) => (
           <div key={item.id} className="history-item">
             <div>
-              <strong>{item.grams} g</strong>
+              <strong>{formatGermanGrams(item.grams)}</strong>
               <p className="muted">{formatGermanDate(item.date)}</p>
             </div>
             <button

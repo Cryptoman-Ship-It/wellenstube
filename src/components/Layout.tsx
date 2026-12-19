@@ -1,6 +1,14 @@
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
-import { useApp } from '../context/AppContext'
+import { useApp } from '../context/useApp'
+
+function scrollAppToTop() {
+  window.scrollTo(0, 0)
+  document.documentElement.scrollTop = 0
+  document.body.scrollTop = 0
+  document.querySelector('main')?.scrollTo(0, 0)
+  document.querySelector('.app-shell')?.scrollTo(0, 0)
+}
 
 function IconBird() {
   return (
@@ -75,6 +83,10 @@ export function Layout() {
   const location = useLocation()
   const largeText = settings.fontSize === 'large'
 
+  useEffect(() => {
+    scrollAppToTop()
+  }, [location.pathname, location.key])
+
   return (
     <div className="app-shell">
       <header className="topbar">
@@ -95,7 +107,13 @@ export function Layout() {
           >
             {largeText ? 'A−' : 'A+'}
           </button>
-          <NavLink className="emergency-btn" to="/notfall">
+          <NavLink
+            className="emergency-btn"
+            to="/notfall"
+            onClick={() => {
+              scrollAppToTop()
+            }}
+          >
             Notfall
           </NavLink>
         </div>

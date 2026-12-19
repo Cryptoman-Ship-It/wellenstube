@@ -2,34 +2,55 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BirdAvatar } from '../components/BudgieArt'
 import { DiarySection } from '../components/DiarySection'
-import { useApp } from '../context/AppContext'
+import { useApp } from '../context/useApp'
 import { createExampleBird, latestWeight, persistWeight, realBirdCount } from '../lib/birds'
 import { formatGermanDate, todayIso } from '../lib/dates'
-import { shouldShowWeighPrompt } from '../lib/companion'
+import { shouldShowWeighPrompt, weighPromptText } from '../lib/companion'
 import { createFlockItem } from '../lib/flockCheck'
+import { formatGermanGrams, parseWeightGrams } from '../lib/weightInput'
 
-function QuickWeigh({ birdId, birdName }: { birdId: string; birdName: string }) {
+function QuickWeigh({
+  birdId,
+  birdName,
+  onSaved,
+  onSavedReset,
+}: {
+  birdId: string
+  birdName: string
+  onSaved: () => void
+  onSavedReset: () => void
+}) {
   const { refresh } = useApp()
   const [open, setOpen] = useState(false)
   const [grams, setGrams] = useState('')
   const [message, setMessage] = useState('')
 
   async function save() {
-    const value = Number.parseFloat(grams.replace(',', '.'))
-    if (!Number.isFinite(value) || value <= 0) {
-      setMessage('Bitte ein Gewicht in Gramm eintragen.')
+    const value = parseWeightGrams(grams)
+    if (value === null) {
+      setMessage('Bitte ein Gewicht in Gramm eintragen, zum Beispiel 39,5.')
       return
     }
     await persistWeight(birdId, todayIso(), value)
     await refresh()
     setGrams('')
     setOpen(false)
-    setMessage('Gespeichert.')
+    setMessage('')
+    onSaved()
   }
 
   if (!open) {
     return (
-      <button type="button" className="btn ghost compact-btn" onClick={() => setOpen(true)}>
+      <button
+        type="button"
+        className="btn ghost compact-btn"
+        onClick={() => {
+          setMessage('')
+          setGrams('')
+          setOpen(true)
+          onSavedReset()
+        }}
+      >
         Wiegen
       </button>
     )
@@ -44,7 +65,7 @@ function QuickWeigh({ birdId, birdName }: { birdId: string; birdName: string }) 
           inputMode="decimal"
           value={grams}
           onChange={(event) => setGrams(event.target.value)}
-          placeholder="zum Beispiel 42"
+          placeholder="zum Beispiel 39,5"
         />
       </label>
       <button type="button" className="btn" onClick={() => void save()}>
@@ -71,6 +92,7 @@ export function HomeScreen() {
   const [editingList, setEditingList] = useState(false)
   const [draftItems, setDraftItems] = useState(flockItems)
   const [newLabel, setNewLabel] = useState('')
+  const [savedBirdId, setSavedBirdId] = useState('')
   const showOnboarding = birds.length === 0
 
   async function addExample() {
@@ -89,26 +111,6 @@ export function HomeScreen() {
         <p className="lead">Pflege, Vögel und der Tag auf einen Blick.</p>
       </div>
 
-      {shouldShowWeighPrompt({
-        weighDay: settings.weighDay,
-        dismissedDate: weighPromptDismissed,
-        birds,
-      }) ? (
-        <section className="card stack weigh-prompt">
-          <p>Heute ist dein Wiegetag — möchtest du kurz wiegen?</p>
-          <button
-            type="button"
-            className="btn"
-            onClick={() => document.getElementById('quick-weigh')?.scrollIntoView({ block: 'start' })}
-          >
-            Jetzt wiegen
-          </button>
-          <button type="button" className="btn ghost" onClick={() => void dismissWeighCard()}>
-            Heute nicht
-          </button>
-        </section>
-      ) : null}
-
       {showOnboarding ? (
         <section className="card stack onboarding-card">
           <h2>Willkommen in der Wellenstube</h2>
@@ -125,52 +127,9 @@ export function HomeScreen() {
         </section>
       ) : null}
 
-      {birds.length > 0 ? (
-        <section className="stack" id="quick-weigh">
-          <h2>Deine Vögel</h2>
-          {birds.map((bird) => {
-            const weight = latestWeight(bird)
-            return (
-              <article key={bird.id} className="card bird-overview stack">
-                <div className="bird-overview-head">
-                  <BirdAvatar photoDataUrl={bird.photoDataUrl} name={bird.name} />
-                  <div>
-                    <h3>
-                      {bird.name}
-                      {bird.isExample ? ' · Beispiel' : ''}
-                    </h3>
-                    <p className="muted">
-                      {weight
-                        ? `Letztes Gewicht: ${weight.grams} g am ${formatGermanDate(weight.date)}`
-                        : 'Noch kein Gewicht eingetragen.'}
-                    </p>
-                  </div>
-                </div>
-                <div className="bird-overview-actions">
-                  <Link className="btn ghost compact-btn" to={`/vogel/${bird.id}`}>
-                    Profil öffnen
-                  </Link>
-                  <QuickWeigh birdId={bird.id} birdName={bird.name} />
-                </div>
-              </article>
-            )
-          })}
-          {realBirdCount(birds) > 0 && realBirdCount(birds) < 2 ? (
-            <p className="pair-note">
-              Wellensittiche gehören mindestens zu zweit. Einzelhaltung ist nicht
-              artgerecht. Ein Partner gibt Nähe, Ansprache und Sicherheit.
-            </p>
-          ) : null}
-          {!showOnboarding ? (
-            <Link className="btn ghost" to="/vogel/neu">
-              Vogel hinzufügen
-            </Link>
-          ) : null}
-        </section>
-      ) : null}
-
-      <section className="card stack">
+      <section className="card stack tagespflege-card">
         <h2>Tagespflege</h2>
+        <div className="tagespflege-list">
         {flockItems.map((item) => {
           const done = Boolean(checklist?.daily[item.id])
           return (
@@ -184,6 +143,7 @@ export function HomeScreen() {
             </label>
           )
         })}
+        </div>
         {editingList ? (
           <div className="stack">
             {draftItems.map((item, index) => (
@@ -258,6 +218,78 @@ export function HomeScreen() {
         )}
       </section>
 
+      {shouldShowWeighPrompt({
+        weighDay: settings.weighDay,
+        dismissedDate: weighPromptDismissed,
+        birds,
+      }) ? (
+        <section className="card stack weigh-prompt">
+          <p>{weighPromptText(birds)}</p>
+          <div className="weigh-prompt-actions">
+            <button
+              type="button"
+              className="btn"
+              onClick={() => document.getElementById('quick-weigh')?.scrollIntoView({ block: 'start' })}
+            >
+              Jetzt wiegen
+            </button>
+            <button type="button" className="btn ghost" onClick={() => void dismissWeighCard()}>
+              Heute nicht
+            </button>
+          </div>
+        </section>
+      ) : null}
+
+      {birds.length > 0 ? (
+        <section className="stack" id="quick-weigh">
+          <h2>Deine Vögel</h2>
+          {birds.map((bird) => {
+            const weight = latestWeight(bird)
+            return (
+              <article key={bird.id} className="card bird-overview">
+                <div className="bird-overview-head">
+                  <BirdAvatar photoDataUrl={bird.photoDataUrl} name={bird.name} />
+                  <div>
+                    <h3>
+                      {bird.name}
+                      {bird.isExample ? ' · Beispiel' : ''}
+                    </h3>
+                    <p className="muted">
+                      {weight
+                        ? `Letztes Gewicht: ${formatGermanGrams(weight.grams)} am ${formatGermanDate(weight.date)}`
+                        : 'Noch kein Gewicht eingetragen.'}
+                      {savedBirdId === bird.id ? ' · Gespeichert' : ''}
+                    </p>
+                  </div>
+                </div>
+                <div className="bird-overview-actions">
+                  <Link className="btn ghost compact-btn" to={`/vogel/${bird.id}`}>
+                    Profil öffnen
+                  </Link>
+                  <QuickWeigh
+                    birdId={bird.id}
+                    birdName={bird.name}
+                    onSaved={() => setSavedBirdId(bird.id)}
+                    onSavedReset={() => setSavedBirdId('')}
+                  />
+                </div>
+              </article>
+            )
+          })}
+          {realBirdCount(birds) > 0 && realBirdCount(birds) < 2 ? (
+            <p className="pair-note">
+              Wellensittiche gehören mindestens zu zweit. Einzelhaltung ist nicht
+              artgerecht. Ein Partner gibt Nähe, Ansprache und Sicherheit.
+            </p>
+          ) : null}
+          {!showOnboarding ? (
+            <Link className="btn ghost" to="/vogel/neu">
+              Vogel hinzufügen
+            </Link>
+          ) : null}
+        </section>
+      ) : null}
+
       {lastExercise ? (
         <Link className="card continue-card" to={lastExercise.path}>
           <strong>Letzte Übung fortsetzen</strong>
@@ -266,11 +298,11 @@ export function HomeScreen() {
       ) : null}
 
       {birds.map((bird) => (
-        <DiarySection key={`diary-${bird.id}`} bird={bird} />
+        <DiarySection key={`diary-${bird.id}`} bird={bird} collapsible />
       ))}
 
       <Link className="btn ghost" to="/einstellungen">
-        Einstellungen & Sicherung
+        Einstellungen und Sicherung
       </Link>
     </div>
   )

@@ -1,13 +1,22 @@
 import type { WeightEntry } from '../types'
+import { formatGermanNumber } from './weightInput'
 
 export type WeightRange = '4w' | '3m'
 
 export function sortedWeights(weights: WeightEntry[]): WeightEntry[] {
-  return [...weights].sort((a, b) => {
-    const byDate = a.date.localeCompare(b.date)
-    if (byDate !== 0) return byDate
-    return a.id.localeCompare(b.id)
-  })
+  return weights
+    .map((entry, index) => ({ entry, index }))
+    .sort((left, right) => {
+      const byDate = left.entry.date.localeCompare(right.entry.date)
+      if (byDate !== 0) return byDate
+      const leftCreated = left.entry.createdAt
+      const rightCreated = right.entry.createdAt
+      if (leftCreated && rightCreated && leftCreated !== rightCreated) {
+        return leftCreated.localeCompare(rightCreated)
+      }
+      return left.index - right.index
+    })
+    .map((item) => item.entry)
 }
 
 export function previousWeight(weights: WeightEntry[]): WeightEntry | undefined {
@@ -29,8 +38,8 @@ export function weightDeltaLabel(weights: WeightEntry[]): string {
   const delta = weightDeltaGrams(weights)
   if (delta === null) return 'Noch kein Vergleich möglich.'
   if (delta === 0) return 'gleich geblieben'
-  const sign = delta > 0 ? '+' : ''
-  return `${sign}${delta} g`
+  const sign = delta > 0 ? '+' : '-'
+  return `${sign}${formatGermanNumber(Math.abs(delta))} g`
 }
 
 export function weightsInRange(
@@ -56,25 +65,49 @@ export interface ChartPoint {
   entry: WeightEntry
 }
 
+function entryTime(entry: WeightEntry, sameDayIndex: number): number {
+  if (entry.createdAt) {
+    const created = Date.parse(entry.createdAt)
+    if (Number.isFinite(created)) return created
+  }
+  const noon = Date.parse(`${entry.date}T12:00:00`)
+  return (Number.isFinite(noon) ? noon : 0) + sameDayIndex * 60_000
+}
+
 export function chartPoints(
   weights: WeightEntry[],
   width: number,
   height: number,
   padding = 28,
 ): ChartPoint[] {
-  if (weights.length === 0) return []
-  const grams = weights.map((entry) => entry.grams)
+  const ordered = sortedWeights(weights)
+  if (ordered.length === 0) return []
+  const grams = ordered.map((entry) => entry.grams)
   const min = Math.min(...grams)
   const max = Math.max(...grams)
   const span = Math.max(max - min, 1)
   const innerW = Math.max(width - padding * 2, 1)
   const innerH = Math.max(height - padding * 2, 1)
 
-  return weights.map((entry, index) => {
+  const seen = new Map<string, number>()
+  const times = ordered.map((entry) => {
+    const count = seen.get(entry.date) ?? 0
+    seen.set(entry.date, count + 1)
+    return entryTime(entry, count)
+  })
+  const spaced = times.map((time, index) => {
+    const earlierSame = times.slice(0, index).filter((item) => item === time).length
+    return time + earlierSame
+  })
+  const minTime = Math.min(...spaced)
+  const maxTime = Math.max(...spaced)
+  const timeSpan = Math.max(maxTime - minTime, 1)
+
+  return ordered.map((entry, index) => {
     const x =
-      weights.length === 1
+      ordered.length === 1
         ? width / 2
-        : padding + (index / (weights.length - 1)) * innerW
+        : padding + ((spaced[index]! - minTime) / timeSpan) * innerW
     const y = padding + (1 - (entry.grams - min) / span) * innerH
     return { x, y, entry }
   })

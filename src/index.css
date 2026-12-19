@@ -909,9 +909,48 @@ button.btn {
   margin: 0;
 }
 
+.heute-screen {
+  gap: 10px;
+}
+
+.heute-screen .lead {
+  margin-bottom: 0;
+}
+
+.heute-screen .card {
+  padding: 12px;
+}
+
 .heute-screen h3 {
   margin: 0 0 4px;
   font-size: 1.15rem;
+}
+
+.tagespflege-list {
+  display: grid;
+  gap: 8px;
+}
+
+.heute-screen .check-row {
+  min-height: 48px;
+  padding: 8px 10px;
+  margin: 0;
+}
+
+.weigh-prompt-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.bird-overview {
+  display: grid;
+  gap: 8px;
+}
+
+.heute-screen .avatar {
+  width: 56px;
+  height: 56px;
 }
 
 .bird-overview-head {
@@ -1205,6 +1244,108 @@ html.large-text .empty-hero .muted {
   .source-toggle {
     padding: 8px 10px;
     font-size: 0.92rem;
+  }
+}
+
+html.large-text .info-row,
+.food-card .info-row {
+  flex-wrap: wrap;
+}
+
+.food-card .info-leading {
+  flex: 1 1 12rem;
+}
+
+.food-card.status-giftig .info-leading {
+  flex: 1 1 100%;
+}
+
+.food-card .more-btn {
+  flex: 1 1 auto;
+}
+
+@media (max-width: 430px) {
+  .food-card .info-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .food-card .more-btn {
+    width: 100%;
+  }
+}
+
+.food-urgent {
+  margin-top: 6px;
+  gap: 8px;
+}
+
+.food-urgent p {
+  margin: 0;
+  font-weight: 700;
+}
+
+.food-card.status-giftig .food-card-meta {
+  margin: 4px 0;
+}
+
+.food-screen.searching .food-ask {
+  gap: 4px;
+}
+
+@media (max-width: 430px) {
+  .food-ask .page-title {
+    font-size: 1.2rem;
+  }
+
+  .food-card {
+    padding: 12px;
+  }
+
+  .food-screen {
+    gap: 8px;
+  }
+}
+
+@media (max-width: 430px) {
+  html.large-text .food-ask .page-title {
+    font-size: 1.05rem;
+    line-height: 1.2;
+  }
+
+  html.large-text .main {
+    padding-top: 10px;
+  }
+
+  html.large-text .food-card .more-btn {
+    min-height: 48px;
+  }
+}
+
+.diary-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (max-width: 380px) {
+  .brand-mark {
+    display: none;
+  }
+}
+
+@media (max-width: 430px) {
+  html.large-text .brand-mark {
+    display: none;
   }
 }
 

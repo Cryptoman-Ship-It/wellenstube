@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { InfoDisclosure } from '../components/InfoDisclosure'
 import { StatusBadge } from '../components/StatusBadge'
 import { FOODS } from '../data/foods'
@@ -27,10 +28,11 @@ export function FoodScreen() {
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<FoodFilter>('alle')
   const results = useMemo(() => filterFoods(FOODS, query, filter), [query, filter])
+  const searching = query.trim().length > 0
   const showSearchBanner = searchIgnoresFilter(query, filter)
 
   return (
-    <div className="stack food-screen">
+    <div className={searching ? 'stack food-screen searching' : 'stack food-screen'}>
       <div className="food-ask">
         <h2 className="page-title">Darf ich das füttern?</h2>
         <label className="field" htmlFor="food-search">
@@ -46,32 +48,36 @@ export function FoodScreen() {
         </label>
       </div>
 
-      <div className="pills food-pills" role="group" aria-label="Futter filtern">
-        {FILTERS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className={[
-              'pill',
-              item.tone ? `pill-${item.tone}` : '',
-              filter === item.id ? 'active' : '',
-            ]
-              .filter(Boolean)
-              .join(' ')}
-            aria-pressed={filter === item.id}
-            onClick={() => setFilter(item.id)}
-          >
-            {item.tone ? <span className={`traffic-dot ${item.tone}`} aria-hidden="true" /> : null}
-            {item.label}
-          </button>
-        ))}
-      </div>
+      {searching ? null : (
+        <div className="pills food-pills" role="group" aria-label="Futter filtern">
+          {FILTERS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={[
+                'pill',
+                item.tone ? `pill-${item.tone}` : '',
+                filter === item.id ? 'active' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              aria-pressed={filter === item.id}
+              onClick={() => setFilter(item.id)}
+            >
+              {item.tone ? <span className={`traffic-dot ${item.tone}`} aria-hidden="true" /> : null}
+              {item.label}
+            </button>
+          ))}
+        </div>
+      )}
 
       {showSearchBanner ? <p className="search-banner">{FOOD_SEARCH_BANNER}</p> : null}
 
-      <p className="muted">
-        {results.length === 1 ? '1 Eintrag' : `${results.length} Einträge`}
-      </p>
+      {searching ? null : (
+        <p className="muted">
+          {results.length === 1 ? '1 Eintrag' : `${results.length} Einträge`}
+        </p>
+      )}
 
       {results.map((food) => (
         <article key={food.id} className={`food-card status-${food.status}`}>
@@ -80,12 +86,31 @@ export function FoodScreen() {
             source={food.source}
             sourceUrl={food.sourceUrl}
             lastReviewed={food.lastReviewed}
-            leading={<h2>{food.name}</h2>}
+            leading={
+              <>
+                <h2>{food.name}</h2>
+                {food.status === 'giftig' ? (
+                  <>
+                    <div className="food-card-meta">
+                      <StatusBadge status={food.status} />
+                    </div>
+                    <div className="food-urgent stack">
+                      <p>Bei Verdacht auf Aufnahme sofort tierärztliche Hilfe holen.</p>
+                      <Link className="btn emergency-call" to="/notfall">
+                        Notfallhilfe öffnen
+                      </Link>
+                    </div>
+                  </>
+                ) : null}
+              </>
+            }
             footer={
               <>
-                <div className="food-card-meta">
-                  <StatusBadge status={food.status} />
-                </div>
+                {food.status === 'giftig' ? null : (
+                  <div className="food-card-meta">
+                    <StatusBadge status={food.status} />
+                  </div>
+                )}
                 <p className="food-summary">{foodSummary(food)}</p>
               </>
             }

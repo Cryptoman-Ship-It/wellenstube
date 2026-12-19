@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { BackButton } from '../components/BackButton'
-import { useApp } from '../context/AppContext'
+import { useApp } from '../context/useApp'
 import {
   exportBackup,
   importBackup,
@@ -136,6 +136,12 @@ export function SettingsScreen() {
             <p>Anzahl Gewichtseinträge: {preview.weightCount}</p>
             <p>Anzahl Tagebuch-/Übungseinträge: {preview.diaryCount}</p>
             <p>Sicherungsdatum: {preview.exportedAtLabel}</p>
+            {preview.missingEmergencyContacts ? (
+              <p>
+                Diese ältere Sicherung enthält keine Notfallnummern. Nach dem
+                Wiederherstellen sind die Notfallnummern auf diesem Gerät leer.
+              </p>
+            ) : null}
             <p>
               Beim Wiederherstellen werden die aktuellen Daten auf diesem Gerät durch
               diese Sicherung ersetzt.

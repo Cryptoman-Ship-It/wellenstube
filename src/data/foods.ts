@@ -330,6 +330,9 @@ const RAW_FOODS: FoodItem[] = [
     explanation:
       'Avocado ist für Wellensittiche giftig. Schon kleine Mengen können lebensgefährlich sein.',
     tip: 'Niemals anbieten, auch nicht ein winziges Stück vom Teller. Bei Verdacht sofort zum vogelkundigen Tierarzt.',
+    source: 'VCA Animal Hospitals, Universität Leipzig',
+    sourceUrl: 'https://vcahospitals.com/central-expressway/know-your-pet/plants---toxic-for-birds',
+    lastReviewed: 'Dezember 2026',
   },
   {
     id: 'schokolade',
@@ -340,6 +343,9 @@ const RAW_FOODS: FoodItem[] = [
     explanation:
       'Schokolade und Kakao enthalten Stoffe, die Vögel nicht abbauen können. Das ist lebensgefährlich.',
     tip: 'Süßigkeiten gehören nie in Reichweite. Auch Krümel vom Tisch sind tabu.',
+    source: 'VCA Animal Hospitals, Universität Leipzig',
+    sourceUrl: 'https://vcahospitals.com/know-your-pet/budgies-feeding',
+    lastReviewed: 'Dezember 2026',
   },
   {
     id: 'zwiebel',
@@ -350,6 +356,9 @@ const RAW_FOODS: FoodItem[] = [
     explanation:
       'Zwiebeln können die roten Blutkörperchen schädigen. Das gilt auch für Reste in Speisen.',
     tip: 'Keine Zwiebel, kein Zwiebelpulver und keine Essensreste mit Zwiebel geben.',
+    source: 'VCA Animal Hospitals',
+    sourceUrl: 'https://vcahospitals.com/central-expressway/know-your-pet/plants---toxic-for-birds',
+    lastReviewed: 'Dezember 2026',
   },
   {
     id: 'knoblauch',
@@ -360,9 +369,11 @@ const RAW_FOODS: FoodItem[] = [
     explanation:
       'Knoblauch gehört nicht ins Futter. Die Warnung stützt sich vor allem auf Erfahrungen bei anderen Tieren. Für Wellensittiche ist die Lage weniger klar beschrieben. Deshalb nicht anbieten.',
     tip: 'Auch gewürzte Speisen mit Knoblauch weglassen. Lieber naturbelassenes Vogelfutter.',
+    source: 'VCA Animal Hospitals, Birds-Online',
+    sourceUrl: 'https://vcahospitals.com/central-expressway/know-your-pet/plants---toxic-for-birds',
+    lastReviewed: 'Dezember 2026',
     uncertaintyNote:
       'Die Warnung vor Knoblauch kommt vor allem aus Beobachtungen bei anderen Tieren wie Hund und Katze. Birds-Online führt Bärlauch als Küchenkraut. Knoblauch trotzdem nicht füttern.',
-    source: 'Birds-Online',
   },
   {
     id: 'kaffee',
@@ -373,6 +384,9 @@ const RAW_FOODS: FoodItem[] = [
     explanation:
       'Kaffee und andere koffeinhaltige Getränke sind für Wellensittiche giftig.',
     tip: 'Tassen nie offen stehen lassen, wenn der Vogel Freiflug hat.',
+    source: 'VCA Animal Hospitals, Universität Leipzig',
+    sourceUrl: 'https://vcahospitals.com/know-your-pet/budgies-feeding',
+    lastReviewed: 'Dezember 2026',
   },
   {
     id: 'alkohol',
@@ -383,6 +397,9 @@ const RAW_FOODS: FoodItem[] = [
     explanation:
       'Alkohol ist für Vögel giftig. Schon kleine Mengen können schweren Schaden anrichten.',
     tip: 'Gläser und Flaschen während des Freiflugs wegräumen.',
+    source: 'VCA Animal Hospitals, Universität Leipzig',
+    sourceUrl: 'https://vcahospitals.com/know-your-pet/budgies-feeding',
+    lastReviewed: 'Dezember 2026',
   },
   {
     id: 'salz',
@@ -453,6 +470,9 @@ const RAW_FOODS: FoodItem[] = [
     explanation:
       'Blätter, Stängel und unreife grüne Tomaten enthalten Solanin und sind giftig.',
     tip: 'Keine Tomatenpflanze in Reichweite stellen. Im Zweifel die ganze Pflanze weglassen.',
+    source: 'VCA Animal Hospitals',
+    sourceUrl: 'https://vcahospitals.com/central-expressway/know-your-pet/plants---toxic-for-birds',
+    lastReviewed: 'Dezember 2026',
   },
   {
     id: 'efeu',
@@ -463,7 +483,9 @@ const RAW_FOODS: FoodItem[] = [
     explanation:
       'Efeu ist eine giftige Zimmer- und Gartenpflanze. Blätter und Beeren dürfen nicht angeknabbert werden.',
     tip: 'Efeu aus dem Vogelzimmer entfernen, bevor Freiflug beginnt.',
-    source: 'Birds-Online',
+    source: 'VCA Animal Hospitals, Birds-Online',
+    sourceUrl: 'https://vcahospitals.com/central-expressway/know-your-pet/plants---toxic-for-birds',
+    lastReviewed: 'Dezember 2026',
   },
   {
     id: 'weihnachtsstern',
@@ -474,7 +496,9 @@ const RAW_FOODS: FoodItem[] = [
     explanation:
       'Der Weihnachtsstern ist giftig. Gerade in der Adventszeit steht er oft in Wohnungen.',
     tip: 'Die Pflanze außer Reichweite stellen oder besser ganz aus dem Vogelzimmer nehmen.',
-    source: 'Birds-Online',
+    source: 'VCA Animal Hospitals, Birds-Online',
+    sourceUrl: 'https://vcahospitals.com/central-expressway/know-your-pet/plants---toxic-for-birds',
+    lastReviewed: 'Dezember 2026',
   },
   {
     id: 'bohnen-roh',
@@ -495,6 +519,9 @@ const RAW_FOODS: FoodItem[] = [
     explanation:
       'Rhabarber, besonders die Blätter, ist für Wellensittiche ungeeignet und giftig.',
     tip: 'Weder Stangen noch Blätter anbieten.',
+    source: 'VCA Animal Hospitals',
+    sourceUrl: 'https://vcahospitals.com/central-expressway/know-your-pet/plants---toxic-for-birds',
+    lastReviewed: 'Dezember 2026',
   },
 ]
 

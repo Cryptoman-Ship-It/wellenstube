@@ -8,6 +8,7 @@ export interface BackupPreview {
   weightCount: number
   diaryCount: number
   exportedAtLabel: string
+  missingEmergencyContacts: boolean
 }
 
 export function previewBackup(payload: BackupPayload): BackupPreview {
@@ -24,5 +25,6 @@ export function previewBackup(payload: BackupPayload): BackupPreview {
     weightCount: payload.birds.reduce((sum, bird) => sum + bird.weights.length, 0),
     diaryCount,
     exportedAtLabel: formatGermanDate(exported) || payload.exportedAt,
+    missingEmergencyContacts: payload.hadEmergencyContacts === false,
   }
 }

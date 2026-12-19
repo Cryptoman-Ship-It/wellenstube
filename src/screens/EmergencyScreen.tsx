@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useApp } from '../context/AppContext'
+import { useApp } from '../context/useApp'
 import { realBirdCount } from '../lib/birds'
 import { telHref } from '../lib/emergency'
 
@@ -39,24 +39,33 @@ const FIRST_AID = [
 ]
 
 export function EmergencyScreen() {
-  const { birds, emergency, saveEmergency } = useApp()
-  const [vetName, setVetName] = useState(emergency.vetName)
-  const [vetPhone, setVetPhone] = useState(emergency.vetPhone)
-  const [emergencyPhone, setEmergencyPhone] = useState(emergency.emergencyPhone)
+  const { birds, emergency, saveEmergency, storageError } = useApp()
+  const [vetName, setVetName] = useState('')
+  const [vetPhone, setVetPhone] = useState('')
+  const [emergencyPhone, setEmergencyPhone] = useState('')
   const [editing, setEditing] = useState(false)
   const [message, setMessage] = useState('')
-
-  useEffect(() => {
-    setVetName(emergency.vetName)
-    setVetPhone(emergency.vetPhone)
-    setEmergencyPhone(emergency.emergencyPhone)
-  }, [emergency])
+  const [adoptPhone, setAdoptPhone] = useState('')
+  const [confirmAdopt, setConfirmAdopt] = useState(false)
 
   const vetHref = telHref(emergency.vetPhone)
   const dutyHref = telHref(emergency.emergencyPhone)
   const realBirds = birds.filter((bird) => !bird.isExample)
+  const birdVetChoices = [
+    ...new Map(
+      realBirds
+        .filter((bird) => bird.vetPhone.trim())
+        .map((bird) => [
+          bird.vetPhone.trim(),
+          { phone: bird.vetPhone.trim(), name: bird.vetName.trim(), birdName: bird.name },
+        ]),
+    ).values(),
+  ]
 
   function openNumbers() {
+    setVetName(emergency.vetName)
+    setVetPhone(emergency.vetPhone)
+    setEmergencyPhone(emergency.emergencyPhone)
     setEditing(true)
     requestAnimationFrame(() => {
       document.getElementById('emergency-numbers')?.scrollIntoView({ block: 'start' })
@@ -69,6 +78,18 @@ export function EmergencyScreen() {
     setMessage('Die Nummern sind auf diesem Gerät gespeichert.')
   }
 
+  async function adoptSelected() {
+    const choice = birdVetChoices.find((item) => item.phone === adoptPhone) ?? birdVetChoices[0]
+    if (!choice) return
+    await saveEmergency({
+      vetName: choice.name || emergency.vetName,
+      vetPhone: choice.phone,
+      emergencyPhone: emergency.emergencyPhone,
+    })
+    setConfirmAdopt(false)
+    setMessage('Die Praxisnummer aus dem Vogelprofil ist jetzt für den Notfall gespeichert.')
+  }
+
   return (
     <div className="stack emergency-screen">
       <div>
@@ -77,6 +98,12 @@ export function EmergencyScreen() {
           Bleib ruhig. Diese Hilfe funktioniert auch ohne Internet und ohne gespeicherten
           Vogel.
         </p>
+        {storageError ? (
+          <p className="note">
+            Die gespeicherten Nummern konnten gerade nicht gelesen werden. Die Erste Hilfe
+            unten bleibt trotzdem verfügbar.
+          </p>
+        ) : null}
       </div>
 
       <section className="card stack">
@@ -87,7 +114,7 @@ export function EmergencyScreen() {
           </a>
         ) : (
           <button type="button" className="btn emergency-call" onClick={() => openNumbers()}>
-            Vogelkundige Praxis anrufen
+            Praxisnummer eintragen
           </button>
         )}
         {dutyHref ? (
@@ -96,16 +123,70 @@ export function EmergencyScreen() {
           </a>
         ) : (
           <button type="button" className="btn emergency-call" onClick={() => openNumbers()}>
-            Tierärztlichen Notdienst anrufen
+            Notdienstnummer eintragen
           </button>
         )}
         {!vetHref || !dutyHref ? (
           <p className="muted">
-            Tippe auf einen Anruf-Knopf, um die Nummer einmal einzutragen. Danach reicht
-            ein Tipp zum Anrufen.
+            Tippe auf einen Knopf, um die Nummer einmal einzutragen. Danach reicht ein Tipp
+            zum Anrufen.
           </p>
         ) : null}
       </section>
+
+      {!vetHref && birdVetChoices.length > 0 ? (
+        <section className="card stack">
+          <h2>Nummer aus einem Vogelprofil</h2>
+          <p className="muted">
+            In einem Vogelprofil steht schon eine Praxisnummer. Du kannst sie nach einer
+            Bestätigung für den Notfall übernehmen.
+          </p>
+          {birdVetChoices.length > 1 ? (
+            <label className="field" htmlFor="adopt-vet-phone">
+              <span className="label">Welche Nummer übernehmen?</span>
+              <select
+                id="adopt-vet-phone"
+                value={adoptPhone || birdVetChoices[0]?.phone}
+                onChange={(event) => setAdoptPhone(event.target.value)}
+              >
+                {birdVetChoices.map((choice) => (
+                  <option key={choice.phone} value={choice.phone}>
+                    {choice.phone}
+                    {choice.name ? ` · ${choice.name}` : ''} · {choice.birdName}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : (
+            <p>
+              {birdVetChoices[0]?.phone}
+              {birdVetChoices[0]?.name ? ` · ${birdVetChoices[0].name}` : ''}
+            </p>
+          )}
+          {confirmAdopt ? (
+            <>
+              <p>Diese Nummer als Notfallnummer der Praxis speichern?</p>
+              <button type="button" className="btn" onClick={() => void adoptSelected()}>
+                Ja, Nummer übernehmen
+              </button>
+              <button type="button" className="btn ghost" onClick={() => setConfirmAdopt(false)}>
+                Abbrechen
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              className="btn ghost"
+              onClick={() => {
+                setAdoptPhone(birdVetChoices[0]?.phone ?? '')
+                setConfirmAdopt(true)
+              }}
+            >
+              Praxisnummer aus dem Vogelprofil übernehmen
+            </button>
+          )}
+        </section>
+      ) : null}
 
       {FIRST_AID.map((card) => (
         <section key={card.title} className="card stack first-aid-card">
@@ -119,7 +200,17 @@ export function EmergencyScreen() {
       ))}
 
       <section className="card stack" id="emergency-numbers">
-        <button type="button" className="btn ghost" onClick={() => setEditing((value) => !value)}>
+        <button
+          type="button"
+          className="btn ghost"
+          onClick={() => {
+            if (editing) {
+              setEditing(false)
+              return
+            }
+            openNumbers()
+          }}
+        >
           {editing ? 'Eingabe schließen' : 'Nummern eintragen oder ändern'}
         </button>
         {editing ? (

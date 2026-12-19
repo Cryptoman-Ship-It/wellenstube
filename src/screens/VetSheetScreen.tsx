@@ -2,9 +2,10 @@ import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { BackButton } from '../components/BackButton'
 import { BirdAvatar } from '../components/BudgieArt'
-import { useApp } from '../context/AppContext'
+import { useApp } from '../context/useApp'
 import { latestWeight } from '../lib/birds'
-import { weightDeltaLabel } from '../lib/weights'
+import { sortedWeights, weightDeltaLabel } from '../lib/weights'
+import { formatGermanGrams } from '../lib/weightInput'
 import { ageFromBirthYear, formatGermanDate, sexLabel } from '../lib/dates'
 import { shareOrCopyText } from '../lib/share'
 import type { Bird } from '../types'
@@ -20,10 +21,10 @@ function sheetText(bird: Bird): string {
       ? `Geburtsjahr: ${bird.birthYear}${ageFromBirthYear(bird.birthYear) ? ` (${ageFromBirthYear(bird.birthYear)})` : ''}`
       : '',
     bird.ringNumber ? `Ringnummer: ${bird.ringNumber}` : '',
-    weight ? `Letztes Gewicht: ${weight.grams} g am ${formatGermanDate(weight.date)}` : '',
+    weight ? `Letztes Gewicht: ${formatGermanGrams(weight.grams)} am ${formatGermanDate(weight.date)}` : '',
     bird.weights.length
-      ? `Gewichtsverlauf: ${bird.weights
-          .map((item) => `${formatGermanDate(item.date)}: ${item.grams} g`)
+      ? `Gewichtsverlauf: ${sortedWeights(bird.weights)
+          .map((item) => `${formatGermanDate(item.date)}: ${formatGermanGrams(item.grams)}`)
           .join(', ')}`
       : '',
     bird.illnesses.length
@@ -75,7 +76,7 @@ export function VetSheetScreen() {
         <p>Ringnummer: {bird.ringNumber || 'nicht angegeben'}</p>
         <p>
           Letztes Gewicht:{' '}
-          {weight ? `${weight.grams} g am ${formatGermanDate(weight.date)}` : 'nicht angegeben'}
+          {weight ? `${formatGermanGrams(weight.grams)} am ${formatGermanDate(weight.date)}` : 'nicht angegeben'}
         </p>
       </section>
 
@@ -84,9 +85,9 @@ export function VetSheetScreen() {
         {bird.weights.length === 0 ? (
           <p>Keine Einträge.</p>
         ) : (
-          bird.weights.map((item) => (
+          sortedWeights(bird.weights).map((item) => (
             <p key={item.id}>
-              {formatGermanDate(item.date)}: {item.grams} g
+              {formatGermanDate(item.date)}: {formatGermanGrams(item.grams)}
             </p>
           ))
         )}

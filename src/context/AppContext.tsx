@@ -1,7 +1,5 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useState,
@@ -37,33 +35,15 @@ import type {
   LastExercise,
   ReactionEntry,
 } from '../types'
+import { AppContext } from './appContext'
 
-interface AppContextValue {
-  ready: boolean
-  birds: Bird[]
-  settings: AppSettings
-  checklist: ChecklistState | null
-  emergency: EmergencyContacts
-  flockItems: FlockCheckItem[]
-  lastExercise: LastExercise | null
-  reactions: ReactionEntry[]
-  weighPromptDismissed: string
-  refresh: () => Promise<void>
-  upsertBird: (bird: Bird) => Promise<Bird>
-  removeBird: (id: string) => Promise<void>
-  setFontSize: (fontSize: FontSize) => Promise<void>
-  setWeighDay: (weighDay: AppSettings['weighDay']) => Promise<void>
-  saveEmergency: (contacts: EmergencyContacts) => Promise<void>
-  saveFlock: (items: FlockCheckItem[]) => Promise<void>
-  rememberExercise: (exercise: LastExercise) => Promise<void>
-  dismissWeighCard: () => Promise<void>
-  toggleCheck: (kind: 'daily' | 'weekly', id: string) => Promise<void>
+function applyFontSize(fontSize: FontSize) {
+  document.documentElement.classList.toggle('large-text', fontSize === 'large')
 }
-
-const AppContext = createContext<AppContextValue | null>(null)
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false)
+  const [storageError, setStorageError] = useState(false)
   const [birds, setBirds] = useState<Bird[]>([])
   const [settings, setSettings] = useState<AppSettings>({ fontSize: 'normal', weighDay: 'aus' })
   const [checklist, setChecklist] = useState<ChecklistState | null>(null)
@@ -76,48 +56,56 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [weighPromptDismissed, setWeighPromptDismissed] = useState('')
 
   const refresh = useCallback(async () => {
-    const [
-      nextBirds,
-      nextSettings,
-      nextChecklist,
-      nextEmergency,
-      nextFlock,
-      nextExercise,
-      nextReactions,
-      nextDismissed,
-    ] = await Promise.all([
-      listBirds(),
-      loadSettings(),
-      loadChecklist(),
-      loadEmergencyContacts(),
-      loadFlockItems(),
-      loadLastExercise(),
-      loadReactions(),
-      loadWeighPromptDismissed(),
-    ])
-    setBirds(nextBirds)
-    setSettings(nextSettings)
-    setChecklist(nextChecklist)
-    setEmergency(nextEmergency)
-    setFlockItems(nextFlock)
-    setLastExercise(nextExercise)
-    setReactions(nextReactions)
-    setWeighPromptDismissed(nextDismissed)
-    setReady(true)
+    try {
+      const [
+        nextBirds,
+        nextSettings,
+        nextChecklist,
+        nextEmergency,
+        nextFlock,
+        nextExercise,
+        nextReactions,
+        nextDismissed,
+      ] = await Promise.all([
+        listBirds(),
+        loadSettings(),
+        loadChecklist(),
+        loadEmergencyContacts(),
+        loadFlockItems(),
+        loadLastExercise(),
+        loadReactions(),
+        loadWeighPromptDismissed(),
+      ])
+      setBirds(nextBirds)
+      setSettings(nextSettings)
+      setChecklist(nextChecklist)
+      setEmergency(nextEmergency)
+      setFlockItems(nextFlock)
+      setLastExercise(nextExercise)
+      setReactions(nextReactions)
+      setWeighPromptDismissed(nextDismissed)
+      applyFontSize(nextSettings.fontSize)
+      setStorageError(false)
+    } catch {
+      setStorageError(true)
+    } finally {
+      setReady(true)
+    }
   }, [])
 
   useEffect(() => {
-    void refresh()
+    const timer = window.setTimeout(() => {
+      void refresh()
+    }, 0)
+    return () => window.clearTimeout(timer)
   }, [refresh])
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('large-text', settings.fontSize === 'large')
-  }, [settings.fontSize])
 
   useEffect(() => {
     const onVisible = () => {
       if (document.visibilityState === 'visible') {
-        void loadChecklist().then(setChecklist)
+        void loadChecklist()
+          .then(setChecklist)
+          .catch(() => setStorageError(true))
       }
     }
     document.addEventListener('visibilitychange', onVisible)
@@ -133,11 +121,25 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const removeBird = useCallback(async (id: string) => {
     await deleteBird(id)
     setBirds(await listBirds())
+    setReactions(await loadReactions())
+    const exercise = await loadLastExercise()
+    if (exercise?.birdId === id) {
+      setLastExercise(
+        await saveLastExercise({
+          path: exercise.path,
+          title: exercise.title,
+          kind: exercise.kind,
+        }),
+      )
+    } else {
+      setLastExercise(exercise)
+    }
   }, [])
 
   const setFontSize = useCallback(async (fontSize: FontSize) => {
     const next = await saveSettings({ ...settings, fontSize })
     setSettings(next)
+    applyFontSize(next.fontSize)
   }, [settings])
 
   const setWeighDay = useCallback(async (weighDay: AppSettings['weighDay']) => {
@@ -178,6 +180,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const value = useMemo(
     () => ({
       ready,
+      storageError,
       birds,
       settings,
       checklist,
@@ -199,6 +202,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }),
     [
       ready,
+      storageError,
       birds,
       settings,
       checklist,
@@ -221,12 +225,4 @@ export function AppProvider({ children }: { children: ReactNode }) {
   )
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>
-}
-
-export function useApp(): AppContextValue {
-  const value = useContext(AppContext)
-  if (!value) {
-    throw new Error('App-Kontext fehlt.')
-  }
-  return value
 }

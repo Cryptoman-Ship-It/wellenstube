@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { formatGermanDate } from '../lib/dates'
+import { formatGermanGrams, formatGermanNumber } from '../lib/weightInput'
 import {
   chartPoints,
   weightsInRange,
@@ -61,15 +62,15 @@ export function WeightChart({ weights }: { weights: WeightEntry[] }) {
               <circle key={point.entry.id} cx={point.x} cy={point.y} r="5" fill="#2f5a48" />
             ))}
             <text x="32" y="18" fontSize="12" fill="#3d4742">
-              {max} g
+              {formatGermanNumber(max)} g
             </text>
             <text x="32" y="140" fontSize="12" fill="#3d4742">
-              {min} g
+              {formatGermanNumber(min)} g
             </text>
           </svg>
           <figcaption className="muted">
             {visible.length === 1
-              ? `Eine Messung: ${visible[0]?.grams} g am ${formatGermanDate(visible[0]?.date ?? '')}`
+              ? `Eine Messung: ${formatGermanGrams(visible[0]?.grams ?? 0)} am ${formatGermanDate(visible[0]?.date ?? '')}`
               : `${formatGermanDate(visible[0]?.date ?? '')} bis ${formatGermanDate(visible.at(-1)?.date ?? '')}`}
           </figcaption>
         </figure>

@@ -24,6 +24,7 @@ export interface WeightEntry {
   id: string
   date: string
   grams: number
+  createdAt?: string
 }
 
 export interface Bird {
@@ -79,6 +80,7 @@ export interface LastExercise {
   path: string
   title: string
   kind: 'zaehmen' | 'training'
+  birdId?: string
 }
 
 export interface AppSettings {
@@ -97,6 +99,7 @@ export interface BackupPayload {
   flockItems?: FlockCheckItem[]
   lastExercise?: LastExercise | null
   reactions?: ReactionEntry[]
+  hadEmergencyContacts?: boolean
 }
 
 export interface FoodItem {

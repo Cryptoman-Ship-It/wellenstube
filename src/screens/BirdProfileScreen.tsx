@@ -4,7 +4,7 @@ import { BackButton } from '../components/BackButton'
 import { BirdAvatar } from '../components/BudgieArt'
 import { DiarySection } from '../components/DiarySection'
 import { WeightChart } from '../components/WeightChart'
-import { useApp } from '../context/AppContext'
+import { useApp } from '../context/useApp'
 import {
   latestWeight,
   persistWeight,
@@ -12,7 +12,8 @@ import {
   persistWeightUpdate,
 } from '../lib/birds'
 import { ageFromBirthYear, formatGermanDate, sexLabel, todayIso } from '../lib/dates'
-import { weightDeltaLabel } from '../lib/weights'
+import { sortedWeights, weightDeltaLabel } from '../lib/weights'
+import { formatGermanGrams, parseWeightGrams, weightInputValue } from '../lib/weightInput'
 import type { WeightEntry } from '../types'
 
 export function BirdProfileScreen() {
@@ -25,6 +26,7 @@ export function BirdProfileScreen() {
   const [weightGrams, setWeightGrams] = useState('')
   const [weightMessage, setWeightMessage] = useState('')
   const [editing, setEditing] = useState<WeightEntry | null>(null)
+  const [editingGrams, setEditingGrams] = useState('')
 
   if (!bird) {
     return (
@@ -40,9 +42,9 @@ export function BirdProfileScreen() {
 
   async function addProfileWeight() {
     if (!bird) return
-    const grams = Number.parseFloat(weightGrams.replace(',', '.'))
-    if (!Number.isFinite(grams) || grams <= 0) {
-      setWeightMessage('Bitte ein Gewicht in Gramm eintragen.')
+    const grams = parseWeightGrams(weightGrams)
+    if (grams === null) {
+      setWeightMessage('Bitte ein Gewicht in Gramm eintragen, zum Beispiel 39,5.')
       return
     }
     await persistWeight(bird.id, weightDate, grams)
@@ -53,11 +55,12 @@ export function BirdProfileScreen() {
 
   async function saveEditedWeight() {
     if (!bird || !editing) return
-    if (!Number.isFinite(editing.grams) || editing.grams <= 0) {
-      setWeightMessage('Bitte ein gültiges Gewicht eintragen.')
+    const grams = parseWeightGrams(editingGrams)
+    if (grams === null) {
+      setWeightMessage('Bitte ein gültiges Gewicht eintragen, zum Beispiel 39,5.')
       return
     }
-    await persistWeightUpdate(bird.id, editing.id, editing.date, editing.grams)
+    await persistWeightUpdate(bird.id, editing.id, editing.date, grams)
     await refresh()
     setEditing(null)
     setWeightMessage('Die Messung ist aktualisiert.')
@@ -99,7 +102,7 @@ export function BirdProfileScreen() {
         {weight ? (
           <>
             <p>
-              Letztes Gewicht: {weight.grams} g am {formatGermanDate(weight.date)}
+              Letztes Gewicht: {formatGermanGrams(weight.grams)} am {formatGermanDate(weight.date)}
             </p>
             <p>Veränderung: {weightDeltaLabel(bird.weights)}</p>
           </>
@@ -135,7 +138,7 @@ export function BirdProfileScreen() {
         </button>
         {weightMessage ? <p className="success">{weightMessage}</p> : null}
         <WeightChart weights={bird.weights} />
-        {bird.weights.map((item) => (
+        {[...sortedWeights(bird.weights)].reverse().map((item) => (
           <div key={item.id} className="history-item">
             {editing?.id === item.id ? (
               <div className="stack" style={{ flex: 1 }}>
@@ -146,13 +149,8 @@ export function BirdProfileScreen() {
                 />
                 <input
                   inputMode="decimal"
-                  value={String(editing.grams)}
-                  onChange={(event) =>
-                    setEditing({
-                      ...editing,
-                      grams: Number.parseFloat(event.target.value.replace(',', '.')) || 0,
-                    })
-                  }
+                  value={editingGrams}
+                  onChange={(event) => setEditingGrams(event.target.value)}
                 />
                 <button type="button" className="btn" onClick={() => void saveEditedWeight()}>
                   Änderung speichern
@@ -164,11 +162,18 @@ export function BirdProfileScreen() {
             ) : (
               <>
                 <div>
-                  <strong>{item.grams} g</strong>
+                  <strong>{formatGermanGrams(item.grams)}</strong>
                   <p className="muted">{formatGermanDate(item.date)}</p>
                 </div>
                 <div className="weight-row-actions">
-                  <button type="button" className="small-btn" onClick={() => setEditing(item)}>
+                  <button
+                    type="button"
+                    className="small-btn"
+                    onClick={() => {
+                      setEditing(item)
+                      setEditingGrams(weightInputValue(item.grams))
+                    }}
+                  >
                     Bearbeiten
                   </button>
                   <button

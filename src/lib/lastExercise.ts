@@ -16,7 +16,12 @@ export function normalizeLastExercise(value: unknown): LastExercise | null {
   if (!item.path.startsWith('/zaehmen/') && !item.path.startsWith('/training/')) {
     return null
   }
-  return { path: item.path, title: item.title, kind: item.kind }
+  return {
+    path: item.path,
+    title: item.title,
+    kind: item.kind,
+    birdId: typeof item.birdId === 'string' && item.birdId.trim() ? item.birdId : undefined,
+  }
 }
 
 export async function loadLastExercise(): Promise<LastExercise | null> {

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useApp } from '../context/AppContext'
+import { useApp } from '../context/useApp'
 import {
   REACTION_OPTIONS,
   addReaction,
@@ -17,12 +17,18 @@ export function ReactionCard({
   exercisePath: string
   exerciseTitle: string
 }) {
-  const { birds, reactions, refresh } = useApp()
+  const { birds, reactions, lastExercise, rememberExercise, refresh } = useApp()
   const choices = useMemo(() => {
     const real = birds.filter((bird) => !bird.isExample)
     return real.length > 0 ? real : birds
   }, [birds])
-  const [birdId, setBirdId] = useState(choices[0]?.id ?? '')
+  const rememberedId =
+    lastExercise?.path === exercisePath &&
+    lastExercise.birdId &&
+    choices.some((bird) => bird.id === lastExercise.birdId)
+      ? lastExercise.birdId
+      : ''
+  const [birdId, setBirdId] = useState(rememberedId || choices[0]?.id || '')
   const selected = choices.find((bird) => bird.id === birdId) ?? choices[0]
   const latest = selected ? latestReactionForBird(reactions, selected.id) : undefined
 
@@ -43,6 +49,9 @@ export function ReactionCard({
       exerciseTitle,
       reaction,
     })
+    if (lastExercise?.path === exercisePath) {
+      await rememberExercise({ ...lastExercise, birdId: selected.id })
+    }
     await refresh()
   }
 
@@ -55,7 +64,13 @@ export function ReactionCard({
           <select
             id="reaction-bird"
             value={selected.id}
-            onChange={(event) => setBirdId(event.target.value)}
+            onChange={(event) => {
+              const nextId = event.target.value
+              setBirdId(nextId)
+              if (lastExercise?.path === exercisePath) {
+                void rememberExercise({ ...lastExercise, birdId: nextId })
+              }
+            }}
           >
             {choices.map((bird) => (
               <option key={bird.id} value={bird.id}>

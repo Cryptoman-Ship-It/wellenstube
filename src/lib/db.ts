@@ -43,6 +43,9 @@ export function getDb(): Promise<IDBPDatabase<WellenstubeDb>> {
           db.createObjectStore('meta')
         }
       },
+    }).catch((error: unknown) => {
+      dbPromise = null
+      throw error
     })
   }
   return dbPromise

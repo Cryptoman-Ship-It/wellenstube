@@ -6,7 +6,7 @@ import { ReactionCard } from '../components/ReactionCard'
 import { InfoDisclosure } from '../components/InfoDisclosure'
 import { TabHero } from '../components/TabHero'
 import { KNOWLEDGE_GUIDES, TAMING_GUIDES, TRAINING_GUIDES } from '../data/guides'
-import { useApp } from '../context/AppContext'
+import { useApp } from '../context/useApp'
 import { toggleSection } from '../lib/sectionToggle'
 import { sectionImageSrc } from '../lib/sectionImages'
 import { topicImageSrc } from '../lib/topicImages'
@@ -148,18 +148,24 @@ function GuideDetail({
   fallback: string
 }) {
   const { slug } = useParams()
-  const { rememberExercise } = useApp()
+  const { rememberExercise, lastExercise, birds } = useApp()
   const article = articles.find((item) => item.slug === slug)
   const kind = fallback === '/training' ? 'training' : fallback === '/zaehmen' ? 'zaehmen' : null
 
   useEffect(() => {
     if (!article || !kind) return
+    const path = `${fallback}/${article.slug}`
+    const rememberedBird =
+      lastExercise?.birdId && birds.some((bird) => bird.id === lastExercise.birdId)
+        ? lastExercise.birdId
+        : undefined
     void rememberExercise({
-      path: `${fallback}/${article.slug}`,
+      path,
       title: article.title,
       kind,
+      birdId: rememberedBird,
     })
-  }, [article, fallback, kind, rememberExercise])
+  }, [article, birds, fallback, kind, lastExercise?.birdId, rememberExercise])
 
   if (!article) {
     return (
