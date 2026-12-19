@@ -1,13 +1,19 @@
 import type { AppSettings, BackupPayload, Bird, ChecklistState } from '../types'
 import { listBirds, replaceAllBirds } from './birds'
 import { emptyChecklist, normalizeChecklist } from './checklistLogic'
+import {
+  loadEmergencyContacts,
+  normalizeEmergencyContacts,
+  saveEmergencyContacts,
+} from './emergency'
 import { defaultSettings, loadChecklist, loadSettings, saveChecklist, saveSettings } from './settings'
 
 export async function exportBackup(): Promise<BackupPayload> {
-  const [birds, checklist, settings] = await Promise.all([
+  const [birds, checklist, settings, emergency] = await Promise.all([
     listBirds(),
     loadChecklist(),
     loadSettings(),
+    loadEmergencyContacts(),
   ])
   return {
     app: 'Wellenstube',
@@ -16,6 +22,7 @@ export async function exportBackup(): Promise<BackupPayload> {
     birds,
     checklist,
     settings,
+    emergency,
   }
 }
 
@@ -45,6 +52,7 @@ export function parseBackup(raw: string): BackupPayload {
     isChecklist(data.checklist) ? data.checklist : emptyChecklist(),
   )
   const settings = isSettings(data.settings) ? data.settings : { ...defaultSettings }
+  const emergency = normalizeEmergencyContacts(data.emergency)
 
   return {
     app: 'Wellenstube',
@@ -53,6 +61,7 @@ export function parseBackup(raw: string): BackupPayload {
     birds,
     checklist,
     settings,
+    emergency,
   }
 }
 
@@ -60,6 +69,7 @@ export async function importBackup(payload: BackupPayload): Promise<void> {
   await replaceAllBirds(payload.birds)
   await saveChecklist(normalizeChecklist(payload.checklist))
   await saveSettings(payload.settings)
+  await saveEmergencyContacts(normalizeEmergencyContacts(payload.emergency))
 }
 
 function normalizeBird(value: unknown): Bird {

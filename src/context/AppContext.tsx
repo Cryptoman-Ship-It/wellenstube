@@ -10,22 +10,35 @@ import {
 import { deleteBird, listBirds, saveBird } from '../lib/birds'
 import { toggleChecklistItem } from '../lib/checklistLogic'
 import {
+  defaultEmergencyContacts,
+  loadEmergencyContacts,
+  saveEmergencyContacts,
+} from '../lib/emergency'
+import {
   loadChecklist,
   loadSettings,
   saveChecklist,
   saveSettings,
 } from '../lib/settings'
-import type { AppSettings, Bird, ChecklistState, FontSize } from '../types'
+import type {
+  AppSettings,
+  Bird,
+  ChecklistState,
+  EmergencyContacts,
+  FontSize,
+} from '../types'
 
 interface AppContextValue {
   ready: boolean
   birds: Bird[]
   settings: AppSettings
   checklist: ChecklistState | null
+  emergency: EmergencyContacts
   refresh: () => Promise<void>
   upsertBird: (bird: Bird) => Promise<Bird>
   removeBird: (id: string) => Promise<void>
   setFontSize: (fontSize: FontSize) => Promise<void>
+  saveEmergency: (contacts: EmergencyContacts) => Promise<void>
   toggleCheck: (kind: 'daily' | 'weekly', id: string) => Promise<void>
 }
 
@@ -36,16 +49,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [birds, setBirds] = useState<Bird[]>([])
   const [settings, setSettings] = useState<AppSettings>({ fontSize: 'normal' })
   const [checklist, setChecklist] = useState<ChecklistState | null>(null)
+  const [emergency, setEmergency] = useState<EmergencyContacts>(defaultEmergencyContacts)
 
   const refresh = useCallback(async () => {
-    const [nextBirds, nextSettings, nextChecklist] = await Promise.all([
+    const [nextBirds, nextSettings, nextChecklist, nextEmergency] = await Promise.all([
       listBirds(),
       loadSettings(),
       loadChecklist(),
+      loadEmergencyContacts(),
     ])
     setBirds(nextBirds)
     setSettings(nextSettings)
     setChecklist(nextChecklist)
+    setEmergency(nextEmergency)
     setReady(true)
   }, [])
 
@@ -83,6 +99,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setSettings(next)
   }, [])
 
+  const saveEmergency = useCallback(async (contacts: EmergencyContacts) => {
+    const next = await saveEmergencyContacts(contacts)
+    setEmergency(next)
+  }, [])
+
   const toggleCheck = useCallback(
     async (kind: 'daily' | 'weekly', id: string) => {
       const current = checklist ?? (await loadChecklist())
@@ -99,10 +120,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
       birds,
       settings,
       checklist,
+      emergency,
       refresh,
       upsertBird,
       removeBird,
       setFontSize,
+      saveEmergency,
       toggleCheck,
     }),
     [
@@ -110,10 +133,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
       birds,
       settings,
       checklist,
+      emergency,
       refresh,
       upsertBird,
       removeBird,
       setFontSize,
+      saveEmergency,
       toggleCheck,
     ],
   )

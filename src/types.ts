@@ -55,6 +55,7 @@ export interface BackupPayload {
   birds: Bird[]
   checklist: ChecklistState
   settings: AppSettings
+  emergency?: EmergencyContacts
 }
 
 export interface FoodItem {

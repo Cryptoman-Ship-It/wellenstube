@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 
 function IconBird() {
@@ -73,7 +73,6 @@ const TABS: {
 export function Layout() {
   const { settings, setFontSize } = useApp()
   const location = useLocation()
-  const navigate = useNavigate()
   const largeText = settings.fontSize === 'large'
 
   return (
@@ -96,14 +95,9 @@ export function Layout() {
           >
             {largeText ? 'A−' : 'A+'}
           </button>
-          <button
-            type="button"
-            className="icon-btn"
-            aria-label="Einstellungen öffnen"
-            onClick={() => navigate('/einstellungen')}
-          >
-            ⚙
-          </button>
+          <NavLink className="emergency-btn" to="/notfall">
+            Notfall
+          </NavLink>
         </div>
       </header>
 

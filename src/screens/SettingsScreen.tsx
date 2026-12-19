@@ -50,7 +50,7 @@ export function SettingsScreen() {
 
   return (
     <div className="stack">
-      <BackButton fallback="/wissen" />
+      <BackButton fallback="/" />
       <h2 className="page-title">Einstellungen</h2>
 
       <section className="card stack">

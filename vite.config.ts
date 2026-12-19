@@ -109,7 +109,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        cacheId: 'wellenstube-art-v5',
+        cacheId: 'wellenstube-art-v6',
         globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,jpeg,webp,woff,woff2,webmanifest}'],
         navigateFallback: 'index.html',
       },

@@ -68,7 +68,10 @@ button,
 .pill,
 .list-link,
 .check-row,
-.icon-btn {
+.icon-btn,
+.emergency-btn,
+.more-btn,
+.source-toggle {
   min-height: 48px;
 }
 
@@ -145,7 +148,8 @@ img {
 }
 
 .icon-btn,
-.font-toggle {
+.font-toggle,
+.emergency-btn {
   border: 2px solid var(--primary);
   background: var(--surface);
   color: var(--primary-strong);
@@ -155,10 +159,25 @@ img {
   cursor: pointer;
   min-width: 48px;
   min-height: 48px;
-  width: 48px;
   height: 48px;
   display: grid;
   place-items: center;
+  text-decoration: none;
+}
+
+.font-toggle,
+.icon-btn {
+  width: 48px;
+}
+
+.emergency-btn {
+  min-width: 48px;
+  padding: 0 10px;
+  border-color: #7a1f1a;
+  color: #7a1f1a;
+  background: #fff8f6;
+  white-space: nowrap;
+  font-size: 0.92rem;
 }
 
 .font-toggle {
@@ -804,23 +823,47 @@ button.btn {
   margin: 0 0 8px;
 }
 
-.food-ask {
-  display: flex;
-  flex-direction: column;
+.food-screen {
   gap: 10px;
 }
 
+.food-ask {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.food-ask .page-title {
+  margin-bottom: 0;
+  font-size: 1.45rem;
+}
+
+.food-pills {
+  width: 100%;
+  min-width: 0;
+  flex-wrap: wrap;
+  overflow-x: visible;
+  padding-bottom: 2px;
+}
+
 .food-pills .pill {
+  flex: 0 0 auto;
   padding: 8px 12px;
 }
 
 .search-banner {
   margin: 0;
-  padding: 12px 14px;
+  padding: 8px 12px;
   border-radius: 14px;
   background: var(--primary-soft);
   border: 1px solid #b7d0c3;
   font-weight: 700;
+  font-size: 0.92em;
+  line-height: 1.35;
+}
+
+.food-screen > .muted {
+  margin: 0;
 }
 
 .food-card.status-giftig {
@@ -1058,6 +1101,30 @@ html.large-text .info-row {
   html.large-text .nav-item {
     font-size: 0.7rem;
   }
+
+  .emergency-btn {
+    padding: 0 8px;
+    font-size: 0.82rem;
+  }
+}
+
+.emergency-call {
+  min-height: 56px;
+  background: #7a1f1a;
+}
+
+.first-aid-card h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.first-aid-card ol {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.first-aid-card li {
+  margin: 0 0 8px;
 }
 
 .empty-hero h2 {

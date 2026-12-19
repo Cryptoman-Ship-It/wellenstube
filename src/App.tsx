@@ -12,6 +12,7 @@ import {
   TrainingDetailScreen,
   TrainingListScreen,
 } from './screens/GuideScreens'
+import { EmergencyScreen } from './screens/EmergencyScreen'
 import { HomeScreen } from './screens/HomeScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
 import { VetSheetScreen } from './screens/VetSheetScreen'
@@ -38,6 +39,7 @@ function AppRoutes() {
           <Route path="/vogel/:id/bearbeiten" element={<BirdFormScreen />} />
           <Route path="/vogel/:id/steckbrief" element={<VetSheetScreen />} />
           <Route path="/futter" element={<FoodScreen />} />
+          <Route path="/notfall" element={<EmergencyScreen />} />
           <Route path="/zaehmen" element={<TamingListScreen />} />
           <Route path="/zaehmen/:slug" element={<TamingDetailScreen />} />
           <Route path="/training" element={<TrainingListScreen />} />

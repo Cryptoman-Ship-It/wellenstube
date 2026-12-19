@@ -1,5 +1,5 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
-import type { AppSettings, Bird, ChecklistState } from '../types'
+import type { AppSettings, Bird, ChecklistState, EmergencyContacts } from '../types'
 
 interface WellenstubeDb extends DBSchema {
   birds: {
@@ -8,7 +8,7 @@ interface WellenstubeDb extends DBSchema {
   }
   meta: {
     key: string
-    value: ChecklistState | AppSettings
+    value: ChecklistState | AppSettings | EmergencyContacts
   }
 }
 

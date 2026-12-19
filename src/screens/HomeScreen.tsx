@@ -109,6 +109,10 @@ export function HomeScreen() {
           )
         })}
       </section>
+
+      <Link className="btn ghost" to="/einstellungen">
+        Einstellungen
+      </Link>
     </div>
   )
 }
