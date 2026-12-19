@@ -66,7 +66,10 @@ export interface FoodItem {
   tip: string
   summary?: string
   disputed?: string
+  uncertaintyNote?: string
   source?: string
+  sourceUrl?: string
+  lastReviewed?: string
 }
 
 export interface GuideSection {
@@ -76,7 +79,10 @@ export interface GuideSection {
   bullets?: string[]
   more?: string[]
   disputed?: string
+  uncertaintyNote?: string
   source?: string
+  sourceUrl?: string
+  lastReviewed?: string
 }
 
 export interface GuideArticle {
@@ -87,5 +93,14 @@ export interface GuideArticle {
   healthCallout?: boolean
   more?: string[]
   disputed?: string
+  uncertaintyNote?: string
   source?: string
+  sourceUrl?: string
+  lastReviewed?: string
+}
+
+export interface EmergencyContacts {
+  vetName: string
+  vetPhone: string
+  emergencyPhone: string
 }

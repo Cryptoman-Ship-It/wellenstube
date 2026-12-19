@@ -2,9 +2,12 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import {
   addWeight,
   createEmptyBird,
+  createExampleBird,
   deleteBird,
   getBird,
   listBirds,
+  persistWeight,
+  realBirdCount,
   saveBird,
 } from '../src/lib/birds'
 import { resetDatabaseForTests } from '../src/lib/db'
@@ -40,5 +43,24 @@ describe('Vogel-Daten', () => {
 
   it('verlangt einen Namen', async () => {
     await expect(saveBird(createEmptyBird({ name: '   ' }))).rejects.toThrow(/Namen/)
+  })
+
+  it('speichert ein Gewicht sofort in IndexedDB', async () => {
+    const created = await saveBird(createEmptyBird({ name: 'Nori' }))
+    const saved = await persistWeight(created.id, '2026-12-19', 39.5)
+    expect(saved.weights[0]?.grams).toBe(39.5)
+    expect((await getBird(created.id))?.weights[0]?.grams).toBe(39.5)
+  })
+
+  it('hält den Beispielvogel Piepsi ohne anrufbare Nummer und außerhalb der Paarzählung', async () => {
+    const example = createExampleBird()
+    expect(example.isExample).toBe(true)
+    expect(example.vetPhone).toBe('')
+    expect(example.vetName).toContain('nicht anrufbar')
+
+    const real = createEmptyBird({ name: 'Kiki' })
+    expect(realBirdCount([example])).toBe(0)
+    expect(realBirdCount([example, real])).toBe(1)
+    expect(realBirdCount([real, createEmptyBird({ name: 'Mika' })])).toBe(2)
   })
 })

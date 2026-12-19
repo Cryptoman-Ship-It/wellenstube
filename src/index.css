@@ -355,9 +355,13 @@ img {
   border-radius: 50%;
   background: var(--primary-soft);
   color: var(--primary-strong);
-  font-size: 1.8rem;
+  font-size: 1.6rem;
   font-weight: 700;
   line-height: 1;
+}
+
+.section-tile {
+  cursor: pointer;
 }
 
 .settings-card .topic-card-body {
@@ -660,9 +664,15 @@ button.btn {
   color: #2f2200;
 }
 
+.pill-orange.active {
+  background: #c56a12;
+  border-color: #8a4308;
+  color: #fff;
+}
+
 .pill-rot.active {
-  background: #9b2c24;
-  border-color: #9b2c24;
+  background: #7a1f1a;
+  border-color: #7a1f1a;
   color: #fff;
 }
 
@@ -682,8 +692,12 @@ button.btn {
   background: #e0a106;
 }
 
+.traffic-dot.orange {
+  background: #d4761a;
+}
+
 .traffic-dot.rot {
-  background: #c4332a;
+  background: #8f1d18;
 }
 
 .badge {
@@ -711,12 +725,18 @@ button.btn {
   border-color: #8a6408;
 }
 
-.badge.rot,
-.badge.giftig,
+.badge.orange,
 .badge.ungeeignet {
-  color: #7a1f1a;
-  background: #f8d4d0;
-  border-color: #9b2c24;
+  color: #7a3b08;
+  background: #f8d7b0;
+  border-color: #c56a12;
+}
+
+.badge.rot,
+.badge.giftig {
+  color: #5c120e;
+  background: #f3c4bf;
+  border-color: #7a1f1a;
 }
 
 .food-card-meta {
@@ -751,25 +771,65 @@ button.btn {
   margin: 0 0 4px;
 }
 
-.info-btn {
-  width: 48px;
-  height: 48px;
-  min-width: 48px;
+.more-btn,
+.source-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   min-height: 48px;
+  min-width: 48px;
   flex: 0 0 auto;
-  border-radius: 50%;
-  border: 2px solid #1f2421;
-  background: #fff8e8;
-  color: #1f2421;
-  font-size: 1.45rem;
+  padding: 8px 12px;
+  border-radius: 14px;
+  border: 2px solid var(--primary);
+  background: var(--surface);
+  color: var(--primary-strong);
   font-weight: 700;
-  line-height: 1;
   cursor: pointer;
 }
 
-.info-btn[aria-expanded='true'] {
-  background: #1f2421;
-  color: #fff;
+.more-btn[aria-expanded='true'],
+.source-toggle[aria-expanded='true'] {
+  background: var(--primary-soft);
+}
+
+.source-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.source-panel p {
+  margin: 0 0 8px;
+}
+
+.food-ask {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.food-pills .pill {
+  padding: 8px 12px;
+}
+
+.search-banner {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--primary-soft);
+  border: 1px solid #b7d0c3;
+  font-weight: 700;
+}
+
+.food-card.status-giftig {
+  border-color: #7a1f1a;
+  box-shadow: 0 10px 28px rgba(122, 31, 26, 0.12);
+}
+
+.food-card.status-ungeeignet {
+  border-color: #c56a12;
 }
 
 .info-panel {
@@ -793,16 +853,17 @@ button.btn {
   margin-bottom: 0;
 }
 
-.disputed-note {
+.disputed-note,
+.uncertainty-note {
   display: flex;
   flex-direction: column;
   gap: 6px;
   margin: 0 0 12px;
   padding: 12px;
   border-radius: 12px;
-  background: #fff4d6;
-  border: 2px solid #c9842a;
-  color: #2f2200;
+  background: #f4efe4;
+  border: 1px solid #d5cec1;
+  color: var(--text);
 }
 
 .source-note {
@@ -949,6 +1010,53 @@ html.large-text .empty-hero .muted {
 
   .brand h1 {
     font-size: 1.05rem;
+  }
+}
+
+@media (max-width: 340px) {
+  .topbar {
+    gap: 6px;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .brand {
+    gap: 6px;
+  }
+
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+  }
+
+  .brand h1 {
+    font-size: 0.92rem;
+  }
+
+  .nav-item {
+    font-size: 0.68rem;
+    padding-left: 1px;
+    padding-right: 1px;
+  }
+
+  .more-btn,
+  .source-toggle {
+    padding: 8px 10px;
+    font-size: 0.92rem;
+  }
+}
+
+html.large-text .info-row {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 340px) {
+  html.large-text .brand h1 {
+    font-size: 0.88rem;
+  }
+
+  html.large-text .nav-item {
+    font-size: 0.7rem;
   }
 }
 

@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { BirdAvatar, BudgieArt } from '../components/BudgieArt'
 import { TabHero } from '../components/TabHero'
 import { useApp } from '../context/AppContext'
-import { createExampleBird } from '../lib/birds'
+import { createExampleBird, realBirdCount } from '../lib/birds'
 import {
   DAILY_CHECKLIST_ITEMS,
   WEEKLY_CHECKLIST_ITEMS,
@@ -62,7 +62,7 @@ export function HomeScreen() {
               </div>
             </Link>
           ))}
-          {birds.length < 2 ? (
+          {realBirdCount(birds) > 0 && realBirdCount(birds) < 2 ? (
             <p className="pair-note">
               Wellensittiche gehören mindestens zu zweit. Einzelhaltung ist nicht
               artgerecht. Ein Partner gibt Nähe, Ansprache und Sicherheit.

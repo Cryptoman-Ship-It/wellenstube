@@ -17,12 +17,14 @@ function articleText(slug: string): string {
     article.title,
     article.summary,
     article.disputed ?? '',
+    article.uncertaintyNote ?? '',
     ...(article.more ?? []),
     ...article.sections.flatMap((section) => [
       section.heading,
       ...section.paragraphs,
       ...(section.bullets ?? []),
       section.disputed ?? '',
+      section.uncertaintyNote ?? '',
       ...(section.more ?? []),
     ]),
   ].join(' ')
@@ -60,6 +62,8 @@ describe('Wissen und Ratgeber', () => {
     const health = articleText('gesundheit')
     expect(health).toContain('unverdaute Körner')
     expect(health).toContain('Megabakterien')
+    expect(health).toContain('Durchfall')
+    expect(health).toContain('Polyurie')
 
     const vet = articleText('tierarzt')
     expect(vet).toContain('vogelkundigen Fachtierarzt')
@@ -77,17 +81,20 @@ describe('Wissen und Ratgeber', () => {
       articleText('herkunft'),
       articleText('haltung'),
       articleText('sicherheit'),
-      TRAINING_GUIDES.find((article) => article.slug === 'sprechen')?.disputed ?? '',
+      TRAINING_GUIDES.find((article) => article.slug === 'sprechen')?.uncertaintyNote ?? '',
       TAMING_GUIDES.find((article) => article.slug === 'koerpersprache')
         ?.sections.find((section) => section.heading === 'Füttern unter Partnern')
-        ?.disputed ?? '',
+        ?.uncertaintyNote ?? '',
     ].join(' ')
 
     expect(flagged).toContain('Durchschnittsalter ist nur geschätzt')
     expect(flagged).toContain('UVB')
     expect(flagged).toContain('Spiegel')
     expect(flagged).toContain('Golliwoog')
-    expect(TRAINING_GUIDES.find((article) => article.slug === 'sprechen')?.disputed).toBeTruthy()
+    expect(TRAINING_GUIDES.find((article) => article.slug === 'sprechen')?.uncertaintyNote).toBeTruthy()
+    expect(flagged).not.toContain('nicht mit Quelle geprüft')
+    expect(flagged).not.toContain('besonderen Vermerk')
+    expect(flagged).not.toContain('Die App sagt')
   })
 
   it('ergänzt die Tagesliste um Baden und Näpfe je Vogel', () => {

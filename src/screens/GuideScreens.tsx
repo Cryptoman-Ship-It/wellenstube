@@ -11,7 +11,13 @@ import { topicImageSrc } from '../lib/topicImages'
 import type { GuideArticle, GuideSection } from '../types'
 
 function hasArticleInfo(article: GuideArticle): boolean {
-  return Boolean(article.more?.length || article.disputed || article.source)
+  return Boolean(
+    article.more?.length ||
+      article.disputed ||
+      article.uncertaintyNote ||
+      article.source ||
+      article.sourceUrl,
+  )
 }
 
 function GuideCard({ article, to }: { article: GuideArticle; to: string }) {
@@ -68,7 +74,13 @@ function GuideList({
 function CollapsibleSection({ section }: { section: GuideSection }) {
   const [open, setOpen] = useState(false)
   const panelId = useId()
-  const hasMore = Boolean(section.more?.length || section.disputed || section.source)
+  const hasMore = Boolean(
+    section.more?.length ||
+      section.disputed ||
+      section.uncertaintyNote ||
+      section.source ||
+      section.sourceUrl,
+  )
 
   return (
     <section className={open ? 'section-tile open' : 'section-tile'}>
@@ -90,7 +102,7 @@ function CollapsibleSection({ section }: { section: GuideSection }) {
         <span className="section-toggle-bar">
           <span className="section-toggle-title">{section.heading}</span>
           <span className="section-chevron" aria-hidden="true">
-            {open ? '▼' : '▶'}
+            {open ? '⌃' : '⌄'}
           </span>
         </span>
       </button>
@@ -106,7 +118,13 @@ function CollapsibleSection({ section }: { section: GuideSection }) {
           </ul>
         ) : null}
         {hasMore ? (
-          <InfoDisclosure disputed={section.disputed} source={section.source}>
+          <InfoDisclosure
+            disputed={section.disputed}
+            uncertaintyNote={section.uncertaintyNote}
+            source={section.source}
+            sourceUrl={section.sourceUrl}
+            lastReviewed={section.lastReviewed}
+          >
             {section.more?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
           </InfoDisclosure>
         ) : null}
@@ -149,7 +167,10 @@ function GuideDetail({
         <InfoDisclosure
           leading={<h2 className="page-title">{article.title}</h2>}
           disputed={article.disputed}
+          uncertaintyNote={article.uncertaintyNote}
           source={article.source}
+          sourceUrl={article.sourceUrl}
+          lastReviewed={article.lastReviewed}
         >
           {article.more?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
         </InfoDisclosure>

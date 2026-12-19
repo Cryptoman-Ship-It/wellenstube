@@ -94,7 +94,7 @@ export function Layout() {
             aria-label="Größere Schrift umschalten"
             onClick={() => void setFontSize(largeText ? 'normal' : 'large')}
           >
-            A+
+            {largeText ? 'A−' : 'A+'}
           </button>
           <button
             type="button"

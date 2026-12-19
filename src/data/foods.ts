@@ -103,7 +103,7 @@ const RAW_FOODS: FoodItem[] = [
     explanation:
       'Petersilienkraut ist in kleinen Mengen üblich. Sehr große Mengen wären ungünstig, die Wurzel gehört nicht ins Futter.',
     tip: 'Ein paar Blättchen reichen. Keine Petersilienwurzel und keine großen Sträuße anbieten.',
-    disputed:
+    uncertaintyNote:
       'Petersilie enthält Apiol und Myristicin. Birds-Online hält kleine Mengen für unbedenklich, andere Ratgeber nennen sie giftig. Die Menge entscheidet.',
     source: 'Birds-Online',
   },
@@ -116,7 +116,7 @@ const RAW_FOODS: FoodItem[] = [
     explanation:
       'Golliwoog ist eine beliebte Futterpflanze. Blätter, Stängel und Blüten dürfen geknabbert werden.',
     tip: 'Nur Pflanzen mit Kennzeichnung als Tierfutter verwenden. Erde und Wurzeln abdecken, damit kein Dünger aufgenommen wird.',
-    disputed:
+    uncertaintyNote:
       'Giftpflanzen-Listen unterscheiden sich, viele Zimmerpflanzen sind nicht untersucht. Golliwoog gilt als Futterpflanze, aber nur ohne Dünger und Pflanzenschutzmittel.',
     source: 'Birds-Online',
   },
@@ -179,8 +179,8 @@ const RAW_FOODS: FoodItem[] = [
     explanation:
       'Eisbergsalat ist nicht giftig, enthält aber viel Wasser und wenig Nährstoffe. Der Kot kann danach flüssiger wirken.',
     tip: 'Nur selten und wenig geben. Besser sind nährstoffreichere Blätter wie Endivie oder Kräuter.',
-    disputed:
-      'Eisbergsalat und Kopfsalat haben wenig Nährstoffe. Der Nitratgehalt hängt vom Anbau ab. Gelb passt, eine feste Menge gibt es nicht.',
+    uncertaintyNote:
+      'Eisbergsalat und Kopfsalat haben wenig Nährstoffe. Der Nitratgehalt hängt vom Anbau ab. Eine feste Menge gibt es nicht.',
   },
   {
     id: 'spinat',
@@ -191,7 +191,7 @@ const RAW_FOODS: FoodItem[] = [
     explanation:
       'Spinat enthält Oxalsäure. Deshalb nur selten und in kleinen Mengen, nicht bei bekannten Nierenproblemen.',
     tip: 'Junge Blätter waschen und nur ein wenig anbieten. Im Zweifel lieber Gurke oder Möhre wählen.',
-    disputed:
+    uncertaintyNote:
       'Spinat und Mangold enthalten Oxalsäure. Wie viel davon Wellensittichen schadet, ist nicht genau untersucht. Die Vorsicht ist sinnvoll, feste Grenzwerte gibt es nicht.',
   },
   {
@@ -243,8 +243,8 @@ const RAW_FOODS: FoodItem[] = [
     explanation:
       'Eine gekochte Kartoffel gehört nicht zum sinnvollen Wellensittich-Futter. Der Nutzen ist fraglich, deshalb besser weglassen. Roh ist die Kartoffel giftig.',
     tip: 'Lieber Körner, Gemüse und Kräuter anbieten. Keine gesalzene oder gewürzte Kartoffel vom Teller.',
-    disputed:
-      'Ob reife Tomate in kleinen Mengen in Ordnung ist, ist umstritten. Auch der Nutzen der gekochten Kartoffel ist fraglich; besser weglassen.',
+    uncertaintyNote:
+      'Der Nutzen der gekochten Kartoffel ist fraglich. Besser weglassen. Roh bleibt die Kartoffel giftig.',
   },
   {
     id: 'mangold',
@@ -255,7 +255,7 @@ const RAW_FOODS: FoodItem[] = [
     explanation:
       'Mangold kann in sehr kleinen Mengen gegeben werden. Wegen der Inhaltsstoffe besser selten, nicht bei Nierenproblemen.',
     tip: 'Nur ein kleines Blatt, gut gewaschen. Lieber öfter Möhre oder Gurke anbieten.',
-    disputed:
+    uncertaintyNote:
       'Spinat und Mangold enthalten Oxalsäure. Wie viel davon Wellensittichen schadet, ist nicht genau untersucht. Die Vorsicht ist sinnvoll, feste Grenzwerte gibt es nicht.',
   },
   {
@@ -283,25 +283,31 @@ const RAW_FOODS: FoodItem[] = [
     name: 'Grit und Sand',
     aliases: ['Grit', 'Vogelsand', 'Mineralfutter', 'Sepia'],
     status: 'masse',
-    summary: 'Für den Muskelmagen sparsam anbieten, nicht in großen Mengen.',
+    summary: 'Fachstellen sind sich uneinig. Bitte den vogelkundigen Tierarzt fragen.',
     explanation:
-      'Grit oder Sand hilft dem Muskelmagen beim Zerkleinern der Körner. Kranke oder ausgehungerte Vögel können zu viel aufnehmen, deshalb sparsam anbieten. Eine Sepiaschale darf zusätzlich bereitstehen.',
-    tip: 'Eine kleine Menge in einem eigenen Napf reicht. Nicht mit dem Körnerfutter vermischen und nicht ständig nachschütten.',
-    disputed:
-      'Birds-Online hält Grit oder Sand für den Muskelmagen für nötig. Ein „Sandmagen“ durch zu viel Grit wird in Foren behauptet, ist aber umstritten. Kranke oder ausgehungerte Vögel können zu viel aufnehmen; sparsam anbieten.',
-    source: 'Birds-Online',
+      'Ob Grit oder Sand zum Alltag gehört, beurteilen vogelkundige Tierärzte unterschiedlich. Manche nennen Grit in Fütterungshinweisen, andere raten wegen der Gefahr einer Verstopfung davon ab. Eine Sepiaschale darf bereitstehen.',
+    tip: 'Nicht einfach dauerhaft nachschütten. Frage zuerst den vogelkundigen Tierarzt, ob und wie Grit bei deinem Vogel sinnvoll ist.',
+    uncertaintyNote:
+      'Die Universität Leipzig nennt Grit in ihren Fütterungsempfehlungen für Wellensittiche. VCA Animal Hospitals rät bei Wellensittichen von routinemäßigem Grit ab, weil manche Vögel zu viel aufnehmen und eine Verstopfung bekommen können. Deshalb keine pauschale Empfehlung, Grit immer zu geben.',
+    source: 'Universität Leipzig, VCA Animal Hospitals',
+    sourceUrl: 'https://vcahospitals.com/know-your-pet/budgies-feeding',
+    lastReviewed: 'Dezember 2026',
   },
   {
     id: 'zitrus',
     name: 'Zitrusfrüchte',
     aliases: ['Orange', 'Mandarine', 'Zitrone', 'Grapefruit'],
-    status: 'ungeeignet',
-    summary: 'Lieber weglassen, die Quellen sind sich nicht einig.',
+    status: 'masse',
+    summary: 'Nur in kleinen Mengen, Schale und Spritzmittel beachten.',
     explanation:
-      'Zitrusfrüchte gehören nicht zum üblichen Wellensittich-Futter. Manche Ratgeber warnen wegen der Säure, andere erlauben winzige Mengen. Für den Alltag ist Weglassen die ruhigere Wahl.',
-    tip: 'Keine Orange, Mandarine oder Zitrone anbieten. Lieber Apfel ohne Kerne oder Beeren in Maßen.',
-    disputed:
-      'Zitrusfrüchte waren in dieser Prüfung nicht mit einer Fachquelle belegt. Manche Quellen raten wegen der Säure ab, andere erlauben kleine Mengen. Deshalb nur vorsichtig oder gar nicht aufnehmen.',
+      'Zu Zitrusfrüchten gibt es unterschiedliche Einschätzungen. Manche Fachstellen nennen Orange unter geeignetem Obst in kleinen Mengen, andere warnen wegen der Säure. Wenn überhaupt, dann nur ein winziges Stück Fruchtfleisch.',
+    tip: 'Schale und Kerne weglassen. Nur gründlich gewaschenes, möglichst ungespritztes Obst verwenden. Lieber Apfel ohne Kerne oder Beeren in kleinen Mengen.',
+    uncertaintyNote:
+      'Die Universität Leipzig nennt Apfelsinen unter geeignetem Obst. Andere Ratgeber mahnen wegen Säure und möglicher Spritzmittelreste zur Vorsicht. Deshalb nur in kleinen Mengen und mit Hinweis auf Schale und Pestizide.',
+    source: 'Universität Leipzig',
+    sourceUrl:
+      'https://www.vetmed.uni-leipzig.de/fileadmin/Fakult%C3%A4t_VMF/Klinik_V%C3%B6gel_Reptilien/Flyer/F%C3%BCtterungsempfehlungen_Wellensittich_200618.pdf',
+    lastReviewed: 'Dezember 2026',
   },
   {
     id: 'tomate-reif',
@@ -312,8 +318,8 @@ const RAW_FOODS: FoodItem[] = [
     explanation:
       'Grünes Tomatenkraut und unreife Tomaten sind giftig. Ob die reife Frucht in kleinen Mengen in Ordnung ist, ist umstritten. Im Zweifel lieber weglassen.',
     tip: 'Keine Tomatenpflanze in Reichweite. Wenn überhaupt, nur ein winziges Stück reifes Fruchtfleisch ohne Grün.',
-    disputed:
-      'Tomatengrün und rohe Kartoffel stehen zu Recht auf Rot. Ob reife Tomate in kleinen Mengen in Ordnung ist, ist umstritten. Auch der Nutzen der gekochten Kartoffel ist fraglich; besser weglassen.',
+    uncertaintyNote:
+      'Tomatengrün und unreife Tomaten sind giftig. Ob reife Tomate in kleinen Mengen in Ordnung ist, wird unterschiedlich eingeschätzt. Im Zweifel weglassen.',
   },
   {
     id: 'avocado',
@@ -350,12 +356,12 @@ const RAW_FOODS: FoodItem[] = [
     name: 'Knoblauch',
     aliases: ['Knoblauchzehe'],
     status: 'giftig',
-    summary: 'Nicht füttern. Der genaue Grund ist nicht überall gleich belegt.',
+    summary: 'Nicht füttern. Im Zweifel immer weglassen.',
     explanation:
-      'Knoblauch gehört nicht ins Futter. Die Warnung stützt sich vor allem auf Erfahrungen bei anderen Tieren. Für Wellensittiche ist die Lage nicht so klar belegt. Im Zweifel weglassen.',
+      'Knoblauch gehört nicht ins Futter. Die Warnung stützt sich vor allem auf Erfahrungen bei anderen Tieren. Für Wellensittiche ist die Lage weniger klar beschrieben. Deshalb nicht anbieten.',
     tip: 'Auch gewürzte Speisen mit Knoblauch weglassen. Lieber naturbelassenes Vogelfutter.',
-    disputed:
-      'Die Warnung vor Knoblauch kommt vor allem aus Studien an anderen Tieren wie Hund und Katze. Birds-Online führt dagegen Bärlauch als Küchenkraut. Weiter nicht füttern, den Grund aber vorsichtig formulieren.',
+    uncertaintyNote:
+      'Die Warnung vor Knoblauch kommt vor allem aus Beobachtungen bei anderen Tieren wie Hund und Katze. Birds-Online führt Bärlauch als Küchenkraut. Knoblauch trotzdem nicht füttern.',
     source: 'Birds-Online',
   },
   {
@@ -385,7 +391,7 @@ const RAW_FOODS: FoodItem[] = [
     status: 'ungeeignet',
     summary: 'Ungeeignet, Salz belastet die Nieren stark.',
     explanation:
-      'Salz ist für Wellensittiche ungeeignet. Es belastet die Nieren stark. Schon wenig kann gefährlich sein. Das ist etwas anderes als ein klassisches Pflanzengift, bleibt aber klar auf Rot.',
+      'Salz ist für Wellensittiche ungeeignet. Es belastet die Nieren stark. Schon wenig kann gefährlich sein. Das ist etwas anderes als ein klassisches Pflanzengift, gehört aber trotzdem nicht ins Futter.',
     tip: 'Keine salzigen Snacks, keine gesalzenen Kartoffeln, kein Gebäck vom Tisch.',
   },
   {
@@ -405,7 +411,7 @@ const RAW_FOODS: FoodItem[] = [
     status: 'ungeeignet',
     summary: 'Ungeeignet, oft mit Salz, Zwiebel oder Fett.',
     explanation:
-      'Gewürze, Soßen und menschliche Essensreste sind für Vögel ungeeignet. Viele enthalten Salz, Zwiebel oder Fett. Deshalb Rot, auch wenn nicht jede Speise im strengen Sinn giftig ist.',
+      'Gewürze, Soßen und menschliche Essensreste sind für Vögel ungeeignet. Viele enthalten Salz, Zwiebel oder Fett. Deshalb weglassen, auch wenn nicht jede Speise im strengen Sinn giftig ist.',
     tip: 'Nur naturbelassenes Vogelfutter geben. Im Zweifel weglassen.',
   },
   {

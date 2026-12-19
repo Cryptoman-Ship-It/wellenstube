@@ -163,8 +163,8 @@ export const TAMING_GUIDES: GuideArticle[] = [
         more: [
           'Würgt ein Vogel Körner hoch, ohne dass ein Partner oder ein Spiegel im Spiel ist, nimm das ernst. Spiegel und Plastikvögel gehören nicht in den Käfig, weil sie den Fütterungstrieb auslösen können.',
         ],
-        disputed:
-          'Fachlich gehören Spiegel und Plastikvögel nicht in den Käfig. Viele ältere Bücher und Händler empfehlen sie aber noch, deshalb hier der besondere Vermerk.',
+        uncertaintyNote:
+          'Spiegel und Plastikvögel gehören nicht in den Käfig. Manche ältere Bücher und Händler empfehlen sie noch, fachlich sind sie kein Ersatz für einen Partner.',
         source: 'Birds-Online',
       },
       {
@@ -261,8 +261,8 @@ export const TRAINING_GUIDES: GuideArticle[] = [
     more: [
       'Manche Vögel lernen Wörter, andere pfeifen oder zwitschern nur. Gemeinsame Zeit zählt mehr als Kunststücke.',
     ],
-    disputed:
-      'Ob und wie gut ein Vogel spricht, ist sehr unterschiedlich. Feste Zeitangaben, wann ein Wellensittich sprechen lernen soll, sind hier nicht mit Quelle geprüft und gehören deshalb nicht in die Anleitung.',
+    uncertaintyNote:
+      'Ob und wie gut ein Vogel spricht, ist sehr unterschiedlich. Feste Zeitangaben, wann ein Wellensittich sprechen lernen soll, gehören deshalb nicht in die Anleitung.',
     sections: [
       {
         heading: 'Zuhören und nachahmen',
@@ -290,8 +290,8 @@ export const TRAINING_GUIDES: GuideArticle[] = [
         paragraphs: [
           'Nicht jeder Wellensittich spricht. Manche pfeifen, manche zwitschern nur. Auch das ist völlig in Ordnung. Gemeinsame Zeit zählt mehr als Kunststücke.',
         ],
-        disputed:
-          'Ob und wie gut ein Vogel spricht, ist sehr unterschiedlich. Die App sagt deshalb bewusst nicht, nach wie vielen Wochen ein Vogel sprechen soll.',
+        uncertaintyNote:
+          'Ob und wie gut ein Vogel spricht, ist sehr unterschiedlich. Es gibt keine feste Frist, nach der ein Vogel sprechen soll.',
       },
     ],
   },
@@ -351,8 +351,8 @@ export const KNOWLEDGE_GUIDES: GuideArticle[] = [
     more: [
       'Belegte Höchstalter liegen bei etwa 10 bis 15 Jahren. Schätzungen zufolge stirbt knapp die Hälfte leider schon vor dem 5. Lebensjahr, oft wegen Haltungs- und Ernährungsfehlern.',
     ],
-    disputed:
-      'Das Höchstalter von etwa 10 bis 15 Jahren ist belegt. Das Durchschnittsalter ist nur geschätzt: knapp die Hälfte stirbt vor dem 5. Lebensjahr. Die frühere Angabe „typisch 7 bis 10 Jahre“ war nicht belegt.',
+    uncertaintyNote:
+      'Das Höchstalter von etwa 10 bis 15 Jahren ist belegt. Das Durchschnittsalter ist nur geschätzt: knapp die Hälfte stirbt vor dem 5. Lebensjahr.',
     source: 'Birds-Online, Deutscher Tierschutzbund',
     sections: [
       {
@@ -374,8 +374,8 @@ export const KNOWLEDGE_GUIDES: GuideArticle[] = [
           'Belegt ist ein Höchstalter von etwa 10 bis 15 Jahren bei guter Haltung. Schätzungen zufolge stirbt knapp die Hälfte leider schon vor dem 5. Lebensjahr.',
           'Haltung, Ernährung, Freiflug und aufmerksames Beobachten spielen zusammen. Ein ruhiger Alltag unterstützt ein langes Leben.',
         ],
-        disputed:
-          'Das Höchstalter von etwa 10 bis 15 Jahren ist belegt. Das Durchschnittsalter ist nur geschätzt: knapp die Hälfte stirbt vor dem 5. Lebensjahr. Die Angabe „typisch 7 bis 10 Jahre“ war nicht belegt.',
+        uncertaintyNote:
+          'Das Höchstalter von etwa 10 bis 15 Jahren ist belegt. Das Durchschnittsalter ist nur geschätzt: knapp die Hälfte stirbt vor dem 5. Lebensjahr.',
         source: 'Birds-Online, Deutscher Tierschutzbund',
       },
     ],
@@ -423,7 +423,7 @@ export const KNOWLEDGE_GUIDES: GuideArticle[] = [
         more: [
           'Bei reiner Innenhaltung empfehlen Fachstellen eine UVB-Vogellampe. Art der Lampe, Abstand, Flackerfreiheit und Brenndauer entscheiden. Falsch eingesetzt kann sie schaden. Bitte mit dem vogelkundigen Tierarzt absprechen.',
         ],
-        disputed:
+        uncertaintyNote:
           'Der Tierschutzbund empfiehlt eine UVB-Lampe bei reiner Innenhaltung, Birds-Online wegen Vitamin D. Art der Lampe, Abstand, Flackerfreiheit und Brenndauer entscheiden; falsch eingesetzt kann sie schaden. Mit dem Tierarzt absprechen.',
         source: 'Deutscher Tierschutzbund, Birds-Online',
       },
@@ -447,8 +447,8 @@ export const KNOWLEDGE_GUIDES: GuideArticle[] = [
         paragraphs: [
           'Spiegel und Plastikvögel gehören nicht in den Käfig. Sie sind kein Ersatz für einen echten Partner und können den Fütterungstrieb auslösen.',
         ],
-        disputed:
-          'Fachlich ist das eindeutig ein Nein. Viele ältere Bücher und Händler empfehlen Spiegel und Plastikvögel aber noch, deshalb hier der besondere Vermerk.',
+        uncertaintyNote:
+          'Spiegel und Plastikvögel gehören nicht in den Käfig. Manche ältere Bücher und Händler empfehlen sie noch, fachlich sind sie kein Ersatz für einen Partner.',
         source: 'Birds-Online',
       },
       {
@@ -502,7 +502,7 @@ export const KNOWLEDGE_GUIDES: GuideArticle[] = [
         more: [
           'Die Giftstärken unterscheiden sich je nach Liste. Viele Pflanzen sind nicht untersucht. Im Zweifel die Pflanze aus dem Vogelzimmer nehmen. Eine ausführliche Tabelle führt Birds-Online.',
         ],
-        disputed:
+        uncertaintyNote:
           'Giftpflanzen-Listen unterscheiden sich. Birds-Online gibt Giftstärken an, viele Pflanzen sind nicht untersucht. Golliwoog gilt als Futterpflanze, aber nur ohne Dünger und Pflanzenschutz.',
         source: 'Birds-Online',
       },
@@ -512,8 +512,8 @@ export const KNOWLEDGE_GUIDES: GuideArticle[] = [
         paragraphs: [
           'Spiegel und Plastikvögel gehören nicht in den Käfig. Sie ersetzen keinen Partner und können Würgen und Kropfprobleme auslösen.',
         ],
-        disputed:
-          'Fachlich gehören Spiegel und Plastikvögel nicht in den Käfig. Viele ältere Bücher und Händler empfehlen sie aber noch, deshalb hier der besondere Vermerk.',
+        uncertaintyNote:
+          'Spiegel und Plastikvögel gehören nicht in den Käfig. Manche ältere Bücher und Händler empfehlen sie noch, fachlich sind sie kein Ersatz für einen Partner.',
         source: 'Birds-Online',
       },
     ],
@@ -545,7 +545,8 @@ export const KNOWLEDGE_GUIDES: GuideArticle[] = [
         bullets: [
           'Der Vogel sitzt aufgeplustert am Boden.',
           'Du hörst Atemgeräusche oder siehst schwere Atmung.',
-          'Der Kot ist wässrig oder ungewöhnlich verfärbt (Durchfall).',
+          'Der Kot ist ungewöhnlich verfärbt oder wirkt wie Durchfall: der feste Anteil ist flüssig, nicht nur der klare Urinanteil.',
+          'Der wässrige Anteil im Kot ist deutlich vermehrt (Polyurie). Das ist etwas anderes als Durchfall, sollte aber ebenfalls beobachtet werden.',
           'Im Kot liegen unverdaute Körner.',
           'Der Vogel würgt Körner hoch.',
           'Der Vogel nimmt sichtbar ab oder wirkt mager, obwohl er frisst.',
@@ -555,6 +556,7 @@ export const KNOWLEDGE_GUIDES: GuideArticle[] = [
         ],
         more: [
           'Würgen, unverdaute Körner im Kot und Abmagerung trotz Fressen können zu Megabakterien passen. Das ersetzt keine Untersuchung.',
+          'Echter Durchfall und vermehrter Urinanteil im Kot sind zwei verschiedene Beobachtungen. Beide bitte im Blick behalten. Wenn es anhält, zum vogelkundigen Tierarzt.',
         ],
         source: 'Birds-Online',
       },

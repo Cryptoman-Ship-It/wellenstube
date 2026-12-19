@@ -40,8 +40,8 @@ export function createExampleBird(): Bird {
     dislikes: 'Schnelle Hände und laute Musik',
     notes:
       'Das ist ein Beispiel-Vogel zum Ausprobieren. Du kannst ihn jederzeit löschen.',
-    vetName: 'Vogelpraxis am Park',
-    vetPhone: '030 1234567',
+    vetName: 'Beispiel-Praxis (nicht anrufbar)',
+    vetPhone: '',
     illnesses: [
       {
         id: createId(),
@@ -126,6 +126,22 @@ export function removeWeight(bird: Bird, id: string): Bird {
 
 export function latestWeight(bird: Bird): WeightEntry | undefined {
   return [...bird.weights].sort((a, b) => b.date.localeCompare(a.date))[0]
+}
+
+export function realBirdCount(birds: Bird[]): number {
+  return birds.filter((bird) => !bird.isExample).length
+}
+
+export async function persistWeight(
+  birdId: string,
+  date: string,
+  grams: number,
+): Promise<Bird> {
+  const bird = await getBird(birdId)
+  if (!bird) {
+    throw new Error('Dieser Vogel wurde nicht gefunden.')
+  }
+  return saveBird(addWeight(bird, date, grams))
 }
 
 export function isSex(value: string): value is Sex {

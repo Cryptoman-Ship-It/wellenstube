@@ -280,14 +280,24 @@ export function BirdFormScreen() {
             />
           </div>
         </div>
+        <p className="muted">
+          Sobald ein Name da ist, wird das Gewicht sofort gespeichert.
+        </p>
         <button
           type="button"
           className="btn ghost"
           onClick={() => {
             const grams = Number.parseFloat(weightGrams.replace(',', '.'))
             if (!Number.isFinite(grams) || grams <= 0) return
-            setBird(addWeight(bird, weightDate, grams))
-            setWeightGrams('')
+            void (async () => {
+              const next = addWeight(bird, weightDate, grams)
+              setBird(next)
+              if (!validateBirdName(next.name)) {
+                const saved = await upsertBird(next)
+                setBird(saved)
+              }
+              setWeightGrams('')
+            })()
           }}
         >
           Gewicht eintragen
@@ -301,7 +311,16 @@ export function BirdFormScreen() {
             <button
               type="button"
               className="small-btn"
-              onClick={() => setBird(removeWeight(bird, item.id))}
+              onClick={() => {
+                void (async () => {
+                  const next = removeWeight(bird, item.id)
+                  setBird(next)
+                  if (!validateBirdName(next.name)) {
+                    const saved = await upsertBird(next)
+                    setBird(saved)
+                  }
+                })()
+              }}
             >
               Entfernen
             </button>

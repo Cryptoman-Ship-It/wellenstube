@@ -1,48 +1,52 @@
 import { useMemo, useState } from 'react'
 import { InfoDisclosure } from '../components/InfoDisclosure'
 import { StatusBadge } from '../components/StatusBadge'
-import { TabHero } from '../components/TabHero'
 import { FOODS } from '../data/foods'
-import { filterFoods, foodSummary, type FoodFilter } from '../lib/foodSearch'
+import {
+  FOOD_SEARCH_BANNER,
+  filterFoods,
+  foodSummary,
+  foodUncertainty,
+  searchIgnoresFilter,
+  type FoodFilter,
+} from '../lib/foodSearch'
 
-const FILTERS: { id: FoodFilter; label: string; tone?: 'gruen' | 'gelb' | 'rot' }[] = [
+const FILTERS: {
+  id: FoodFilter
+  label: string
+  tone?: 'gruen' | 'gelb' | 'orange' | 'rot'
+}[] = [
   { id: 'alle', label: 'Alle' },
-  { id: 'erlaubt', label: 'Grün · Erlaubt', tone: 'gruen' },
-  { id: 'masse', label: 'Gelb · In Maßen', tone: 'gelb' },
-  { id: 'rot', label: 'Rot · Giftig / Ungeeignet', tone: 'rot' },
+  { id: 'erlaubt', label: 'Geeignet', tone: 'gruen' },
+  { id: 'masse', label: 'Kleine Mengen', tone: 'gelb' },
+  { id: 'ungeeignet', label: 'Ungeeignet', tone: 'orange' },
+  { id: 'giftig', label: 'Giftig', tone: 'rot' },
 ]
 
 export function FoodScreen() {
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<FoodFilter>('alle')
   const results = useMemo(() => filterFoods(FOODS, query, filter), [query, filter])
+  const showSearchBanner = searchIgnoresFilter(query, filter)
 
   return (
-    <div className="stack">
-      <TabHero
-        src="./images/futter.webp"
-        alt="Ein Wellensittich knabbert Kolbenhirse neben einer Schale mit frischem Gemüse"
-      />
-      <div>
-        <h2 className="page-title">Futterampel</h2>
-        <p className="lead">
-          Grün heißt erlaubt, Gelb heißt in Maßen, Rot heißt giftig oder ungeeignet.
-          Tippe auf das !, wenn du mehr lesen möchtest.
-        </p>
+    <div className="stack food-screen">
+      <div className="food-ask">
+        <h2 className="page-title">Darf ich das füttern?</h2>
+        <label className="field" htmlFor="food-search">
+          <span className="label">Suche</span>
+          <input
+            id="food-search"
+            className="search-input"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Zum Beispiel Gurke oder Avocado"
+            autoComplete="off"
+          />
+        </label>
       </div>
 
-      <label className="field" htmlFor="food-search">
-        <span className="label">Suche</span>
-        <input
-          id="food-search"
-          className="search-input"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Zum Beispiel Gurke oder Avocado"
-        />
-      </label>
-
-      <div className="pills" role="group" aria-label="Futter filtern">
+      <div className="pills food-pills" role="group" aria-label="Futter filtern">
         {FILTERS.map((item) => (
           <button
             key={item.id}
@@ -63,13 +67,17 @@ export function FoodScreen() {
         ))}
       </div>
 
+      {showSearchBanner ? <p className="search-banner">{FOOD_SEARCH_BANNER}</p> : null}
+
       <p className="muted">{results.length} Einträge</p>
 
       {results.map((food) => (
-        <article key={food.id} className="food-card">
+        <article key={food.id} className={`food-card status-${food.status}`}>
           <InfoDisclosure
-            disputed={food.disputed}
+            uncertaintyNote={foodUncertainty(food)}
             source={food.source}
+            sourceUrl={food.sourceUrl}
+            lastReviewed={food.lastReviewed}
             leading={<h2>{food.name}</h2>}
             footer={
               <>
@@ -93,12 +101,14 @@ export function FoodScreen() {
       <section className="card stack">
         <InfoDisclosure
           leading={<h2>Tägliche Fütterung & Hygiene</h2>}
-          disputed="Birds-Online hält Grit oder Sand für den Muskelmagen für nötig. Ein „Sandmagen“ durch zu viel Grit wird in Foren behauptet, ist aber umstritten. Kranke oder ausgehungerte Vögel können zu viel aufnehmen; sparsam anbieten."
-          source="Birds-Online, Deutscher Tierschutzbund"
+          uncertaintyNote="Vogelkundige Tierärzte geben zu Grit und Sand unterschiedliche Ratschläge. Die Universität Leipzig nennt Grit in Fütterungshinweisen, VCA Animal Hospitals rät wegen der Gefahr einer Verstopfung von routinemäßigem Grit ab. Bitte den eigenen vogelkundigen Tierarzt fragen."
+          source="Universität Leipzig, VCA Animal Hospitals, Deutscher Tierschutzbund"
+          lastReviewed="Dezember 2026"
         >
           <p>
-            Jeder Vogel braucht eine eigene Futter- und Wasserstelle. Grit oder Sand
-            sparsam in einem eigenen Napf anbieten, dazu eine Sepiaschale.
+            Jeder Vogel braucht eine eigene Futter- und Wasserstelle. Ob Grit oder Sand
+            sinnvoll ist, hängt vom Vogel und vom Rat der Praxis ab. Eine Sepiaschale darf
+            bereitstehen.
           </p>
         </InfoDisclosure>
         <p>
@@ -108,7 +118,7 @@ export function FoodScreen() {
         <ul>
           <li>Wassernapf täglich leeren, heiß ausspülen und neu füllen.</li>
           <li>Futternäpfe von Spelzen und feuchten Resten befreien.</li>
-          <li>Grit oder Sand sparsam anbieten, eine Sepiaschale darf bereitstehen.</li>
+          <li>Zu Grit oder Sand den vogelkundigen Tierarzt fragen. Eine Sepiaschale darf bereitstehen.</li>
           <li>Kolbenhirse nur als Leckerli, nicht als Hauptfutter.</li>
           <li>Frisches Grün am Abend aus dem Käfig nehmen, bevor es verdirbt.</li>
           <li>Für jeden Vogel eine eigene Futter- und Wasserstelle.</li>
