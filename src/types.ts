@@ -71,6 +71,7 @@ export interface FoodItem {
 
 export interface GuideSection {
   heading: string
+  image: string
   paragraphs: string[]
   bullets?: string[]
   more?: string[]

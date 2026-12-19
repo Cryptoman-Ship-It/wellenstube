@@ -74,7 +74,7 @@ export function Layout() {
   const { settings, setFontSize } = useApp()
   const location = useLocation()
   const navigate = useNavigate()
-  const large = settings.fontSize === 'large'
+  const largeText = settings.fontSize === 'large'
 
   return (
     <div className="app-shell">
@@ -90,10 +90,11 @@ export function Layout() {
           <button
             type="button"
             className="font-toggle"
-            aria-pressed={large}
-            onClick={() => void setFontSize(large ? 'normal' : 'large')}
+            aria-pressed={largeText}
+            aria-label="Größere Schrift umschalten"
+            onClick={() => void setFontSize(largeText ? 'normal' : 'large')}
           >
-            A+ Schrift
+            A+
           </button>
           <button
             type="button"

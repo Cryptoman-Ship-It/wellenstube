@@ -3,6 +3,11 @@ import { describe, expect, it } from 'vitest'
 import { KNOWLEDGE_GUIDES, TAMING_GUIDES, TRAINING_GUIDES } from '../src/data/guides'
 import { DAILY_CHECKLIST_ITEMS } from '../src/lib/checklistLogic'
 import { toggleSection } from '../src/lib/sectionToggle'
+import {
+  SECTION_IMAGE_KEYS,
+  sectionImageFile,
+  sectionImageSrc,
+} from '../src/lib/sectionImages'
 import { TOPIC_SLUGS, topicImageFile, topicImageSrc } from '../src/lib/topicImages'
 
 function articleText(slug: string): string {
@@ -106,5 +111,29 @@ describe('Wissen und Ratgeber', () => {
   it('klappt Abschnitte auf und wieder zu', () => {
     expect(toggleSection(false)).toBe(true)
     expect(toggleSection(true)).toBe(false)
+  })
+
+  it('ordnet jedem Abschnitt ein vorhandenes 16:9-Bild zu', () => {
+    const articles = [...TAMING_GUIDES, ...TRAINING_GUIDES, ...KNOWLEDGE_GUIDES]
+    const sections = articles.flatMap((article) => article.sections)
+    expect(sections).toHaveLength(43)
+    expect(SECTION_IMAGE_KEYS).toHaveLength(42)
+
+    const used = new Set(sections.map((section) => section.image))
+    expect(used.size).toBe(42)
+    expect([...used].sort()).toEqual([...SECTION_IMAGE_KEYS].sort())
+
+    for (const section of sections) {
+      expect(section.image).toBeTruthy()
+      expect(sectionImageSrc(section.image)).toBe(`./images/sections/${section.image}.webp`)
+      const file = sectionImageFile(section.image)
+      expect(existsSync(file)).toBe(true)
+      expect(statSync(file).size).toBeGreaterThan(20 * 1024)
+      expect(statSync(file).size).toBeLessThan(45 * 1024)
+    }
+
+    const sicherheitSpiegel = KNOWLEDGE_GUIDES.find((article) => article.slug === 'sicherheit')
+      ?.sections.find((section) => section.heading === 'Spiegel und Plastikvögel')
+    expect(sicherheitSpiegel?.image).toBe('haltung-spiegel')
   })
 })

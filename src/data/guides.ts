@@ -13,6 +13,7 @@ export const TAMING_GUIDES: GuideArticle[] = [
     sections: [
       {
         heading: 'Erst einmal ankommen lassen',
+        image: 'eingewoehnung-ankommen',
         paragraphs: [
           'Die ersten Tage sind für einen Wellensittich anstrengend. Neue Geräusche, neues Licht und neue Menschen brauchen Zeit.',
           'Stelle den Käfig an einen hellen, ruhigen Ort ohne Zugluft. Nicht direkt neben die Heizung, nicht in die pralle Sonne und nicht in einen Durchgangsflur.',
@@ -24,6 +25,7 @@ export const TAMING_GUIDES: GuideArticle[] = [
       },
       {
         heading: 'Was in den ersten Tagen hilft',
+        image: 'eingewoehnung-erste-tage',
         paragraphs: [
           'Sprich leise, bewege dich langsam und beobachte mehr, als du handelst. Futter und Wasser müssen immer erreichbar sein.',
         ],
@@ -36,6 +38,7 @@ export const TAMING_GUIDES: GuideArticle[] = [
       },
       {
         heading: 'Geduld ist Teil der Pflege',
+        image: 'eingewoehnung-geduld',
         paragraphs: [
           'Manche Vögel werden schnell neugierig, andere brauchen Wochen. Beides ist in Ordnung. Ein ruhiger Alltag ist das beste Willkommensgeschenk.',
         ],
@@ -53,6 +56,7 @@ export const TAMING_GUIDES: GuideArticle[] = [
     sections: [
       {
         heading: 'Berechenbar bleiben',
+        image: 'vertrauen-berechenbar',
         paragraphs: [
           'Wellensittiche lernen schnell, ob ein Mensch ruhig und vorhersehbar ist. Setz dich täglich ein paar Minuten in die Nähe des Käfigs.',
           'Sprich mit weicher Stimme. Du musst nichts Besonderes sagen. Wichtig ist der freundliche, gleichmäßige Ton.',
@@ -60,6 +64,7 @@ export const TAMING_GUIDES: GuideArticle[] = [
       },
       {
         heading: 'Langsame Bewegungen',
+        image: 'vertrauen-langsam',
         paragraphs: [
           'Schnelle Hände wirken bedrohlich. Nähere dich von vorne, damit der Vogel dich sieht. Greife nie von oben zu.',
         ],
@@ -71,6 +76,7 @@ export const TAMING_GUIDES: GuideArticle[] = [
       },
       {
         heading: 'Kleine Erfolge zählen',
+        image: 'vertrauen-erfolge',
         paragraphs: [
           'Wenn dein Vogel in deiner Nähe frisst oder entspannt sitzen bleibt, ist das schon Vertrauen. Lobe mit ruhiger Stimme und beende die Übung, solange sie noch angenehm ist.',
         ],
@@ -88,6 +94,7 @@ export const TAMING_GUIDES: GuideArticle[] = [
     sections: [
       {
         heading: 'Hirse als freundliches Angebot',
+        image: 'hirse-angebot',
         paragraphs: [
           'Viele Wellensittiche sind neugierig auf Kolbenhirse. Halte ein kleines Stück ruhig durch die Gitterstäbe oder später in den Käfig.',
           'Zwinge den Vogel nicht. Wenn er wegfliegt, nimm die Hand zurück und versuche es später noch einmal.',
@@ -95,6 +102,7 @@ export const TAMING_GUIDES: GuideArticle[] = [
       },
       {
         heading: 'Schritt für Schritt näher',
+        image: 'hirse-naeher',
         paragraphs: [
           'Zuerst darf die Hirse am Gitter hängen. Wenn das gut klappt, hältst du sie mit den Fingern. Später kann der Vogel auf einem Sitzast in deiner Nähe knabbern.',
         ],
@@ -106,6 +114,7 @@ export const TAMING_GUIDES: GuideArticle[] = [
       },
       {
         heading: 'Nähe ohne Druck',
+        image: 'hirse-ohne-druck',
         paragraphs: [
           'Das Ziel ist nicht, den Vogel festzuhalten. Das Ziel ist, dass er dich als sicher erlebt. Jeder freiwillige Schritt zählt.',
         ],
@@ -123,6 +132,7 @@ export const TAMING_GUIDES: GuideArticle[] = [
     sections: [
       {
         heading: 'So wirkt ein entspannter Vogel',
+        image: 'koerpersprache-entspannt',
         paragraphs: [
           'Ein entspannter Wellensittich sitzt locker, putzt sich, wetzt den Schnabel oder döst mit einem Bein angezogen. Leises Zwitschern und ruhiges Fressen sind gute Zeichen.',
         ],
@@ -134,6 +144,7 @@ export const TAMING_GUIDES: GuideArticle[] = [
       },
       {
         heading: 'Zeichen von Angst oder Stress',
+        image: 'koerpersprache-stress',
         paragraphs: [
           'Angst zeigt sich oft durch geducktes Sitzen, starkes Flattern, Beißen aus Panik oder Flucht in die hinterste Ecke. Manche Vögel werden ganz still und pressen das Gefieder an.',
         ],
@@ -145,6 +156,7 @@ export const TAMING_GUIDES: GuideArticle[] = [
       },
       {
         heading: 'Füttern unter Partnern',
+        image: 'koerpersprache-fuettern',
         paragraphs: [
           'Wenn zwei Wellensittiche einander füttern, ist das oft Zuneigung und Alltag im Schwarm. Das ist etwas anderes als krankhaftes Würgen.',
         ],
@@ -157,6 +169,7 @@ export const TAMING_GUIDES: GuideArticle[] = [
       },
       {
         heading: 'Was du dann tun kannst',
+        image: 'koerpersprache-handeln',
         paragraphs: [
           'Geh einen Schritt zurück, sprich leise und gib Zeit. Übe erst weiter, wenn der Vogel wieder lockerer wirkt. So bleibt Zähmen eine gute Erfahrung für euch beide.',
         ],
@@ -176,12 +189,14 @@ export const TRAINING_GUIDES: GuideArticle[] = [
     sections: [
       {
         heading: 'Erst Vertrauen, dann der Finger',
+        image: 'finger-vertrauen',
         paragraphs: [
           'Auf den Finger steigen klappt am besten, wenn dein Vogel dich schon kennt. Übe an einem ruhigen Ort, ohne Publikum und ohne Eile.',
         ],
       },
       {
         heading: 'Schritt für Schritt',
+        image: 'finger-schritte',
         paragraphs: [
           'Halte den Finger waagerecht vor die Brust des Vogels, leicht gegen den Bauch. Viele Vögel steigen dann auf, weil der Finger wie eine Sitzstange wirkt.',
         ],
@@ -194,6 +209,7 @@ export const TRAINING_GUIDES: GuideArticle[] = [
       },
       {
         heading: 'Wenn es noch nicht klappt',
+        image: 'finger-noch-nicht',
         paragraphs: [
           'Manche Vögel brauchen viele kleine Versuche. Du kannst zuerst einen Sitzast anbieten und den Finger daneben halten. Druck und Greifen zerstören Vertrauen.',
         ],
@@ -210,6 +226,7 @@ export const TRAINING_GUIDES: GuideArticle[] = [
     sections: [
       {
         heading: 'Was der Clicker bedeutet',
+        image: 'clicker-bedeutung',
         paragraphs: [
           'Ein Clicker macht ein kurzes, immer gleiches Geräusch. Direkt danach gibt es eine kleine Belohnung, zum Beispiel ein Krümelchen Hirse.',
           'So lernt der Vogel: Nach dem Klick kommt etwas Gutes. Das Geräusch markiert den richtigen Moment.',
@@ -217,6 +234,7 @@ export const TRAINING_GUIDES: GuideArticle[] = [
       },
       {
         heading: 'Target: einem Stab folgen',
+        image: 'clicker-target',
         paragraphs: [
           'Ein Target ist ein kleiner Stab oder Essstäbchen. Du hältst es hin, der Vogel berührt es mit dem Schnabel, du klickst und belohnst.',
         ],
@@ -229,6 +247,7 @@ export const TRAINING_GUIDES: GuideArticle[] = [
       },
       {
         heading: 'Ohne Clicker geht es auch',
+        image: 'clicker-ohne',
         paragraphs: [
           'Wenn du keinen Clicker hast, kannst du ein kurzes, immer gleiches Wort nutzen, zum Beispiel „Fein“. Wichtig ist die gleiche Reihenfolge: Signal, dann Belohnung.',
         ],
@@ -247,6 +266,7 @@ export const TRAINING_GUIDES: GuideArticle[] = [
     sections: [
       {
         heading: 'Zuhören und nachahmen',
+        image: 'sprechen-zuhoeren',
         paragraphs: [
           'Wellensittiche sind Schwarmvögel und ahmen gern Geräusche nach. Manche lernen Wörter, andere pfeifen Melodien. Beides ist schön.',
           'Sprich ein kurzes Wort oft und freundlich vor, am besten immer in derselben Situation, zum Beispiel zur Begrüßung.',
@@ -254,6 +274,7 @@ export const TRAINING_GUIDES: GuideArticle[] = [
       },
       {
         heading: 'Spielerisch bleiben',
+        image: 'sprechen-spielerisch',
         paragraphs: [
           'Übe nur wenige Minuten. Wenn dein Vogel mitfiept oder nachpfeift, freu dich und wiederhole das Wort ruhig.',
         ],
@@ -265,6 +286,7 @@ export const TRAINING_GUIDES: GuideArticle[] = [
       },
       {
         heading: 'Jedes Talent ist anders',
+        image: 'sprechen-talent',
         paragraphs: [
           'Nicht jeder Wellensittich spricht. Manche pfeifen, manche zwitschern nur. Auch das ist völlig in Ordnung. Gemeinsame Zeit zählt mehr als Kunststücke.',
         ],
@@ -284,6 +306,7 @@ export const TRAINING_GUIDES: GuideArticle[] = [
     sections: [
       {
         heading: 'Kauen und klettern',
+        image: 'beschaeftigung-kauen-klettern',
         paragraphs: [
           'Wellensittiche brauchen Beschäftigung. Unbehandelte Naturäste, zum Beispiel von Weide oder Obstbäumen, laden zum Knabbern und Klettern ein.',
         ],
@@ -299,6 +322,7 @@ export const TRAINING_GUIDES: GuideArticle[] = [
       },
       {
         heading: 'Futter suchen lassen',
+        image: 'beschaeftigung-futter-suchen',
         paragraphs: [
           'Verstecke ein paar Körner in einer Papierrolle, unter einem Blatt oder in einem Futtersuchspiel. So arbeitet der Kopf mit, und Langeweile wird seltener.',
         ],
@@ -309,6 +333,7 @@ export const TRAINING_GUIDES: GuideArticle[] = [
       },
       {
         heading: 'Schreddern erlaubt',
+        image: 'beschaeftigung-schreddern',
         paragraphs: [
           'Unbedrucktes Papier, Kork oder spezielles Schredderspielzeug darf zerpflückt werden. Das ist kein Unfug, sondern natürliches Verhalten.',
           'Kontrolliere Spielzeug regelmäßig und entferne ausgefranste Fäden, in denen sich Füße verfangen können.',
@@ -332,6 +357,7 @@ export const KNOWLEDGE_GUIDES: GuideArticle[] = [
     sections: [
       {
         heading: 'Schwarmvögel aus Australien',
+        image: 'herkunft-australien',
         paragraphs: [
           'Wellensittiche stammen aus Australien. In der Natur leben sie in großen Schwärmen, fliegen viel und halten engen Kontakt zueinander.',
           'Wellensittiche gehören mindestens zu zweit. Einzelhaltung ist nicht artgerecht. Ein Partner gibt Nähe, Ansprache und Sicherheit.',
@@ -343,6 +369,7 @@ export const KNOWLEDGE_GUIDES: GuideArticle[] = [
       },
       {
         heading: 'Wie alt werden Wellensittiche?',
+        image: 'herkunft-alter',
         paragraphs: [
           'Belegt ist ein Höchstalter von etwa 10 bis 15 Jahren bei guter Haltung. Schätzungen zufolge stirbt knapp die Hälfte leider schon vor dem 5. Lebensjahr.',
           'Haltung, Ernährung, Freiflug und aufmerksames Beobachten spielen zusammen. Ein ruhiger Alltag unterstützt ein langes Leben.',
@@ -364,6 +391,7 @@ export const KNOWLEDGE_GUIDES: GuideArticle[] = [
     sections: [
       {
         heading: 'Der Käfig als sicherer Ort',
+        image: 'haltung-kaefig',
         paragraphs: [
           'Standardkäfige aus dem Zoofachhandel sind zu klein. Ohne täglichen Freiflug braucht es mindestens 4 m² Grundfläche und 2 m Höhe.',
           'Auch mit regelmäßigem Freiflug gilt: so geräumig wie möglich, eher breit als hoch, mit waagerechten Gitterstäben zum Klettern.',
@@ -376,6 +404,7 @@ export const KNOWLEDGE_GUIDES: GuideArticle[] = [
       },
       {
         heading: 'Sitzäste, Baden und Näpfe',
+        image: 'haltung-sitzaeste-baden',
         paragraphs: [
           'Natürliche Holzäste unterschiedlicher Dicke sind besser als glatte Plastikstangen. Der Boden bleibt sauber, Näpfe werden täglich gereinigt.',
           'Biete eine flache Schale oder eine geeignete Vogelbadewanne an. Manche Vögel baden im Grün oder unter einem feinen Sprühnebel.',
@@ -387,6 +416,7 @@ export const KNOWLEDGE_GUIDES: GuideArticle[] = [
       },
       {
         heading: 'Raumklima und Licht',
+        image: 'haltung-raumklima',
         paragraphs: [
           'Als Raumtemperatur gelten etwa 18 bis 20 °C als angenehm. Tageslicht ist wichtig. Keine Zugluft, keine pralle Sonne hinter Glas.',
         ],
@@ -399,6 +429,7 @@ export const KNOWLEDGE_GUIDES: GuideArticle[] = [
       },
       {
         heading: 'Täglicher Freiflug',
+        image: 'haltung-freiflug',
         paragraphs: [
           'Wellensittiche brauchen jeden Tag Freiflug in einem sicheren Zimmer. Plane dafür feste Zeiten ein, in denen Fenster und Türen geschlossen sind.',
         ],
@@ -412,6 +443,7 @@ export const KNOWLEDGE_GUIDES: GuideArticle[] = [
       },
       {
         heading: 'Spiegel und Plastikvögel',
+        image: 'haltung-spiegel',
         paragraphs: [
           'Spiegel und Plastikvögel gehören nicht in den Käfig. Sie sind kein Ersatz für einen echten Partner und können den Fütterungstrieb auslösen.',
         ],
@@ -421,6 +453,7 @@ export const KNOWLEDGE_GUIDES: GuideArticle[] = [
       },
       {
         heading: 'Ein sicheres Zimmer',
+        image: 'haltung-sicheres-zimmer',
         paragraphs: [
           'Schau dich vor dem Freiflug einmal in Ruhe um. Was für Menschen harmlos ist, kann für einen neugierigen Vogel gefährlich werden. Lieber einmal mehr prüfen.',
         ],
@@ -439,6 +472,7 @@ export const KNOWLEDGE_GUIDES: GuideArticle[] = [
     sections: [
       {
         heading: 'Teflon und andere Antihaft-Dämpfe',
+        image: 'sicherheit-teflon',
         paragraphs: [
           'Überhitzte Antihaft-Pfannen, Raclette-Geräte, Waffeleisen und Sandwichmaker können Dämpfe freisetzen, die für Vögel tödlich sind. Der Fachname dafür ist PTFE oder Teflon.',
           'Erste Zeichen können Taumeln und Atemnot sein. Bring den Vogel sofort an die frische Luft und dann zum vogelkundigen Tierarzt.',
@@ -450,6 +484,7 @@ export const KNOWLEDGE_GUIDES: GuideArticle[] = [
       },
       {
         heading: 'Zink und Blei',
+        image: 'sicherheit-zink-blei',
         paragraphs: [
           'Verzinkte Gitter und Volierendraht, Bleibänder in Gardinen und alte Farben können Schwermetalle abgeben. Vögel knabbern gern daran.',
         ],
@@ -460,6 +495,7 @@ export const KNOWLEDGE_GUIDES: GuideArticle[] = [
       },
       {
         heading: 'Giftige Zimmerpflanzen',
+        image: 'sicherheit-giftpflanzen',
         paragraphs: [
           'Im Freiflugzimmer haben giftige Pflanzen nichts verloren. Häufig genannt werden unter anderem Efeu, Weihnachtsstern, Dieffenbachie, Alpenveilchen, Amaryllis und Oleander.',
         ],
@@ -472,6 +508,7 @@ export const KNOWLEDGE_GUIDES: GuideArticle[] = [
       },
       {
         heading: 'Spiegel und Plastikvögel',
+        image: 'haltung-spiegel',
         paragraphs: [
           'Spiegel und Plastikvögel gehören nicht in den Käfig. Sie ersetzen keinen Partner und können Würgen und Kropfprobleme auslösen.',
         ],
@@ -493,6 +530,7 @@ export const KNOWLEDGE_GUIDES: GuideArticle[] = [
     sections: [
       {
         heading: 'Täglich kurz hinschauen',
+        image: 'gesundheit-hinschauen',
         paragraphs: [
           'Ein kurzer Blick am Morgen und am Abend hilft, Veränderungen früh zu bemerken. Achte auf Haltung, Atmung, Kot, Appetit und Gewicht.',
           'Diese Liste ersetzt keine Untersuchung. Sie soll dir nur helfen, aufmerksam zu bleiben.',
@@ -500,6 +538,7 @@ export const KNOWLEDGE_GUIDES: GuideArticle[] = [
       },
       {
         heading: 'Warnzeichen ernst nehmen',
+        image: 'gesundheit-warnzeichen',
         paragraphs: [
           'Bitte hol dir rasch fachlichen Rat, wenn dir eines dieser Zeichen auffällt:',
         ],
@@ -521,6 +560,7 @@ export const KNOWLEDGE_GUIDES: GuideArticle[] = [
       },
       {
         heading: 'Ruhig bleiben und handeln',
+        image: 'gesundheit-ruhig-handeln',
         paragraphs: [
           'Halte den Vogel warm und zugfrei, wenn er schwach wirkt, und vermeide unnötigen Stress. Notiere, was dir aufgefallen ist, und nimm den Steckbrief mit.',
         ],
@@ -539,6 +579,7 @@ export const KNOWLEDGE_GUIDES: GuideArticle[] = [
     sections: [
       {
         heading: 'Vogelkundiger Fachtierarzt',
+        image: 'tierarzt-fachtierarzt',
         paragraphs: [
           'Nicht jede Kleintierpraxis kennt sich mit Vögeln aus. Für Wellensittiche ist ein vogelkundiger Fachtierarzt die richtige Anlaufstelle.',
           'Trag Name und Telefonnummer im Vogelprofil ein, damit du im Ernstfall nicht suchen musst.',
@@ -546,6 +587,7 @@ export const KNOWLEDGE_GUIDES: GuideArticle[] = [
       },
       {
         heading: 'Neuer Vogel: Quarantäne',
+        image: 'tierarzt-quarantaene',
         paragraphs: [
           'Ein neuer Vogel bleibt zuerst in einem eigenen Käfig, mindestens 2 Wochen, besser bis zu 6 Wochen. So schützt du ihn und die Vögel, die schon bei dir leben.',
         ],
@@ -559,6 +601,7 @@ export const KNOWLEDGE_GUIDES: GuideArticle[] = [
       },
       {
         heading: 'Was du mitnehmen kannst',
+        image: 'tierarzt-mitnehmen',
         paragraphs: [
           'Der Steckbrief im Vogelprofil hilft in der Praxis. Notiere Gewicht, Kot, Appetit und seit wann dir etwas auffällt.',
         ],

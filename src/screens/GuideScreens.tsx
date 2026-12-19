@@ -6,6 +6,7 @@ import { InfoDisclosure } from '../components/InfoDisclosure'
 import { TabHero } from '../components/TabHero'
 import { KNOWLEDGE_GUIDES, TAMING_GUIDES, TRAINING_GUIDES } from '../data/guides'
 import { toggleSection } from '../lib/sectionToggle'
+import { sectionImageSrc } from '../lib/sectionImages'
 import { topicImageSrc } from '../lib/topicImages'
 import type { GuideArticle, GuideSection } from '../types'
 
@@ -78,9 +79,19 @@ function CollapsibleSection({ section }: { section: GuideSection }) {
         aria-controls={panelId}
         onClick={() => setOpen((value) => toggleSection(value))}
       >
-        <span className="section-toggle-title">{section.heading}</span>
-        <span className="section-chevron" aria-hidden="true">
-          {open ? '▾' : '▸'}
+        <img
+          className="section-toggle-image"
+          src={sectionImageSrc(section.image)}
+          alt=""
+          width={640}
+          height={360}
+          loading="lazy"
+        />
+        <span className="section-toggle-bar">
+          <span className="section-toggle-title">{section.heading}</span>
+          <span className="section-chevron" aria-hidden="true">
+            {open ? '▼' : '▶'}
+          </span>
         </span>
       </button>
       <div id={panelId} className="section-panel" hidden={!open}>
