@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { BirdAvatar, BudgieArt } from '../components/BudgieArt'
+import { TabHero } from '../components/TabHero'
 import { useApp } from '../context/AppContext'
 import { createExampleBird } from '../lib/birds'
 import {
@@ -17,6 +18,10 @@ export function HomeScreen() {
 
   return (
     <div className="stack">
+      <TabHero
+        src="./images/mein-vogel.webp"
+        alt="Zwei Wellensittiche sitzen zusammen auf einem Holzast"
+      />
       <div>
         <h2 className="page-title">Mein Vogel</h2>
         <p className="lead">Hier siehst du deine Wellensittiche und die Pflege für heute.</p>

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { StatusBadge } from '../components/StatusBadge'
+import { TabHero } from '../components/TabHero'
 import { FOODS } from '../data/foods'
 import { filterFoods, type FoodFilter } from '../lib/foodSearch'
 
@@ -17,6 +18,10 @@ export function FoodScreen() {
 
   return (
     <div className="stack">
+      <TabHero
+        src="./images/futter.webp"
+        alt="Ein Wellensittich knabbert Kolbenhirse neben einer Schale mit frischem Gemüse"
+      />
       <div>
         <h2 className="page-title">Futterampel</h2>
         <p className="lead">

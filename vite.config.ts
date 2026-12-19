@@ -8,7 +8,17 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png'],
+      includeAssets: [
+        'favicon.png',
+        'favicon.svg',
+        'icons/apple-touch-icon.png',
+        'icons/logo-header.webp',
+        'images/mein-vogel.webp',
+        'images/futter.webp',
+        'images/zaehmen.webp',
+        'images/training.webp',
+        'images/wissen.webp',
+      ],
       manifest: {
         name: 'Wellenstube',
         short_name: 'Wellenstube',
@@ -44,7 +54,8 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2,webmanifest}'],
+        cacheId: 'wellenstube-art-v2',
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,jpeg,webp,woff,woff2,webmanifest}'],
         navigateFallback: 'index.html',
       },
     }),

@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { BackButton } from '../components/BackButton'
 import { HealthCallout } from '../components/HealthCallout'
+import { TabHero } from '../components/TabHero'
 import { KNOWLEDGE_GUIDES, TAMING_GUIDES, TRAINING_GUIDES } from '../data/guides'
 import type { GuideArticle } from '../types'
 
@@ -9,14 +10,19 @@ function GuideList({
   lead,
   basePath,
   articles,
+  heroSrc,
+  heroAlt,
 }: {
   title: string
   lead: string
   basePath: string
   articles: GuideArticle[]
+  heroSrc: string
+  heroAlt: string
 }) {
   return (
     <div className="stack">
+      <TabHero src={heroSrc} alt={heroAlt} />
       <div>
         <h2 className="page-title">{title}</h2>
         <p className="lead">{lead}</p>
@@ -84,6 +90,8 @@ export function TamingListScreen() {
       lead="In kleinen Schritten, ohne Druck. Dein Vogel bestimmt das Tempo."
       basePath="/zaehmen"
       articles={TAMING_GUIDES}
+      heroSrc="./images/zaehmen.webp"
+      heroAlt="Eine Hand bietet einem blauen Wellensittich Kolbenhirse an"
     />
   )
 }
@@ -99,6 +107,8 @@ export function TrainingListScreen() {
       lead="Kurze, freundliche Übungen. Belohnung und Ruhe sind wichtiger als Tempo."
       basePath="/training"
       articles={TRAINING_GUIDES}
+      heroSrc="./images/training.webp"
+      heroAlt="Ein Wellensittich steigt ruhig auf einen Finger"
     />
   )
 }
@@ -110,6 +120,10 @@ export function TrainingDetailScreen() {
 export function KnowledgeScreen() {
   return (
     <div className="stack">
+      <TabHero
+        src="./images/wissen.webp"
+        alt="Ein Wellensittich sitzt auf einem Stapel Naturbücher"
+      />
       <div>
         <h2 className="page-title">Wissen</h2>
         <p className="lead">Kurze Texte zum Nachlesen, in ruhiger Sprache.</p>

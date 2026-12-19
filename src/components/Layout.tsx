@@ -80,7 +80,7 @@ export function Layout() {
     <div className="app-shell">
       <header className="topbar">
         <div className="brand">
-          <img className="brand-mark" src="./favicon.svg" alt="" />
+          <img className="brand-mark" src="./icons/logo-header.webp" alt="" />
           <div>
             <h1>Wellenstube</h1>
             <p>Für deine Wellensittiche</p>
