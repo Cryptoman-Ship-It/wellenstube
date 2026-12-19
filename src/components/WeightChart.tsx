@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { formatGermanDate } from '../lib/dates'
 import { formatGermanGrams, formatGermanNumber } from '../lib/weightInput'
 import {
-  chartPoints,
+  buildWeightChartPoints,
   weightsInRange,
   type WeightRange,
 } from '../lib/weights'
@@ -13,7 +13,10 @@ export function WeightChart({ weights }: { weights: WeightEntry[] }) {
   const visible = useMemo(() => weightsInRange(weights, range), [weights, range])
   const width = 320
   const height = 148
-  const points = chartPoints(visible, width, height)
+  const points = useMemo(
+    () => buildWeightChartPoints(weights, width, height, range),
+    [weights, range],
+  )
   const path = points.map((point, index) => `${index === 0 ? 'M' : 'L'} ${point.x} ${point.y}`).join(' ')
   const grams = visible.map((entry) => entry.grams)
   const min = grams.length ? Math.min(...grams) : 0

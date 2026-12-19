@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { BackButton } from '../components/BackButton'
 import { useApp } from '../context/useApp'
 import {
+  BACKUP_EXPORT_FAILED_MESSAGE,
+  backupExportErrorMessage,
   exportBackup,
   importBackup,
   parseBackup,
@@ -20,13 +22,18 @@ export function SettingsScreen() {
 
   async function onSaveBackup() {
     setError('')
-    const payload = await exportBackup()
-    downloadTextFile(
-      `wellenstube-sicherung-${todayIso()}.json`,
-      serializeBackup(payload),
-      'application/json',
-    )
-    setMessage('Die Sicherungsdatei wurde auf diesem Gerät gespeichert.')
+    setMessage('')
+    try {
+      const payload = await exportBackup()
+      downloadTextFile(
+        `wellenstube-sicherung-${todayIso()}.json`,
+        serializeBackup(payload),
+        'application/json',
+      )
+      setMessage('Die Sicherungsdatei wurde auf diesem Gerät gespeichert.')
+    } catch (caught) {
+      setError(backupExportErrorMessage(caught) || BACKUP_EXPORT_FAILED_MESSAGE)
+    }
   }
 
   async function onPickFile(file: File | undefined) {

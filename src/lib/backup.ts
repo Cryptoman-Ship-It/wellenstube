@@ -17,6 +17,16 @@ import { isValidIsoDate } from './dates'
 import { getDb } from './db'
 import { createId } from './ids'
 
+export const BACKUP_EXPORT_FAILED_MESSAGE =
+  'Die Sicherung konnte nicht erstellt werden. Deine Daten auf diesem Gerät bleiben unverändert.'
+
+export function backupExportErrorMessage(caught: unknown): string {
+  if (caught instanceof Error && caught.message.trim()) {
+    return caught.message
+  }
+  return BACKUP_EXPORT_FAILED_MESSAGE
+}
+
 export async function exportBackup(): Promise<BackupPayload> {
   const [birds, checklist, settings, emergency, flockItems, lastExercise, reactions] =
     await Promise.all([

@@ -5,6 +5,7 @@ import { createId } from './ids'
 import { latestSortedWeight } from './weights'
 
 export const INVALID_WEIGHT_DATE_MESSAGE = 'Bitte ein gültiges Datum für das Gewicht eintragen.'
+export const INVALID_ILLNESS_DATE_MESSAGE = 'Bitte ein gültiges Datum für den Eintrag eintragen.'
 
 function assertValidWeightDate(date: string): void {
   if (!isValidIsoDate(date)) {
@@ -12,9 +13,29 @@ function assertValidWeightDate(date: string): void {
   }
 }
 
-function assertBirdWeightDates(bird: Bird): void {
+function assertValidIllnessDate(date: string): void {
+  if (!isValidIsoDate(date)) {
+    throw new Error(INVALID_ILLNESS_DATE_MESSAGE)
+  }
+}
+
+function keepsExistingInvalidDate(nextDate: string, previousDate: string | undefined): boolean {
+  return previousDate !== undefined && !isValidIsoDate(previousDate) && nextDate === previousDate
+}
+
+function assertBirdDatesForSave(bird: Bird, existing: Bird | undefined): void {
+  const previousWeights = new Map((existing?.weights ?? []).map((entry) => [entry.id, entry]))
   for (const entry of bird.weights) {
-    assertValidWeightDate(entry.date)
+    if (isValidIsoDate(entry.date)) continue
+    if (keepsExistingInvalidDate(entry.date, previousWeights.get(entry.id)?.date)) continue
+    throw new Error(INVALID_WEIGHT_DATE_MESSAGE)
+  }
+
+  const previousIllnesses = new Map((existing?.illnesses ?? []).map((entry) => [entry.id, entry]))
+  for (const entry of bird.illnesses) {
+    if (isValidIsoDate(entry.date)) continue
+    if (keepsExistingInvalidDate(entry.date, previousIllnesses.get(entry.id)?.date)) continue
+    throw new Error(INVALID_ILLNESS_DATE_MESSAGE)
   }
 }
 
@@ -99,7 +120,8 @@ export async function saveBird(bird: Bird): Promise<Bird> {
   if (nameError) {
     throw new Error(nameError)
   }
-  assertBirdWeightDates(bird)
+  const existing = await getBird(bird.id)
+  assertBirdDatesForSave(bird, existing)
   const next: Bird = {
     ...bird,
     name: bird.name.trim(),
@@ -134,8 +156,19 @@ export async function replaceAllBirds(birds: Bird[]): Promise<void> {
 }
 
 export function addIllness(bird: Bird, date: string, note: string): Bird {
+  assertValidIllnessDate(date)
   const entry: DatedNote = { id: createId(), date, note: note.trim() }
   return { ...bird, illnesses: [entry, ...bird.illnesses] }
+}
+
+export function updateIllness(bird: Bird, id: string, date: string, note: string): Bird {
+  assertValidIllnessDate(date)
+  return {
+    ...bird,
+    illnesses: bird.illnesses.map((item) =>
+      item.id === id ? { ...item, date, note: note.trim() } : item,
+    ),
+  }
 }
 
 export function removeIllness(bird: Bird, id: string): Bird {

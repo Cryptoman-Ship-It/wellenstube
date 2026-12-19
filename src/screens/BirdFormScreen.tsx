@@ -8,8 +8,10 @@ import {
   addWeight,
   createEmptyBird,
   getBird,
+  INVALID_ILLNESS_DATE_MESSAGE,
   removeIllness,
   removeWeight,
+  updateIllness,
   validateBirdName,
 } from '../lib/birds'
 import { formatGermanDate, isValidIsoDate, todayIso } from '../lib/dates'
@@ -27,6 +29,9 @@ export function BirdFormScreen() {
   const [error, setError] = useState('')
   const [illnessDate, setIllnessDate] = useState(todayIso())
   const [illnessNote, setIllnessNote] = useState('')
+  const [editingIllnessId, setEditingIllnessId] = useState<string | null>(null)
+  const [editingIllnessDate, setEditingIllnessDate] = useState('')
+  const [editingIllnessNote, setEditingIllnessNote] = useState('')
   const [weightDate, setWeightDate] = useState(todayIso())
   const [weightGrams, setWeightGrams] = useState('')
   const [loading, setLoading] = useState(isEdit)
@@ -66,8 +71,16 @@ export function BirdFormScreen() {
       setError(nameError)
       return
     }
-    const saved = await upsertBird(bird)
-    navigate(`/vogel/${saved.id}`)
+    try {
+      const saved = await upsertBird(bird)
+      navigate(`/vogel/${saved.id}`)
+    } catch (caught) {
+      setError(
+        caught instanceof Error
+          ? caught.message
+          : 'Die Angaben konnten nicht gespeichert werden.',
+      )
+    }
   }
 
   if (loading) {
@@ -217,25 +230,97 @@ export function BirdFormScreen() {
           className="btn ghost"
           onClick={() => {
             if (!illnessNote.trim()) return
-            setBird(addIllness(bird, illnessDate, illnessNote))
-            setIllnessNote('')
+            if (!isValidIsoDate(illnessDate)) {
+              setError(INVALID_ILLNESS_DATE_MESSAGE)
+              return
+            }
+            try {
+              setBird(addIllness(bird, illnessDate, illnessNote))
+              setIllnessNote('')
+              setError('')
+            } catch (caught) {
+              setError(
+                caught instanceof Error ? caught.message : INVALID_ILLNESS_DATE_MESSAGE,
+              )
+            }
           }}
         >
           Eintrag hinzufügen
         </button>
         {bird.illnesses.map((item) => (
           <div key={item.id} className="history-item">
-            <div>
-              <strong>{formatGermanDate(item.date)}</strong>
-              <p>{item.note}</p>
-            </div>
-            <button
-              type="button"
-              className="small-btn"
-              onClick={() => setBird(removeIllness(bird, item.id))}
-            >
-              Entfernen
-            </button>
+            {editingIllnessId === item.id ? (
+              <div className="stack" style={{ flex: 1 }}>
+                <input
+                  type="date"
+                  value={editingIllnessDate}
+                  onChange={(event) => setEditingIllnessDate(event.target.value)}
+                />
+                <input
+                  value={editingIllnessNote}
+                  onChange={(event) => setEditingIllnessNote(event.target.value)}
+                />
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => {
+                    if (!editingIllnessNote.trim()) {
+                      setError('Bitte eine Notiz eintragen.')
+                      return
+                    }
+                    if (!isValidIsoDate(editingIllnessDate)) {
+                      setError(INVALID_ILLNESS_DATE_MESSAGE)
+                      return
+                    }
+                    try {
+                      setBird(updateIllness(bird, item.id, editingIllnessDate, editingIllnessNote))
+                      setEditingIllnessId(null)
+                      setError('')
+                    } catch (caught) {
+                      setError(
+                        caught instanceof Error ? caught.message : INVALID_ILLNESS_DATE_MESSAGE,
+                      )
+                    }
+                  }}
+                >
+                  Änderung speichern
+                </button>
+                <button
+                  type="button"
+                  className="btn ghost"
+                  onClick={() => setEditingIllnessId(null)}
+                >
+                  Abbrechen
+                </button>
+              </div>
+            ) : (
+              <>
+                <div>
+                  <strong>{formatGermanDate(item.date) || 'Datum fehlt'}</strong>
+                  <p>{item.note}</p>
+                </div>
+                <div className="weight-row-actions">
+                  <button
+                    type="button"
+                    className="small-btn"
+                    onClick={() => {
+                      setEditingIllnessId(item.id)
+                      setEditingIllnessDate(item.date)
+                      setEditingIllnessNote(item.note)
+                    }}
+                  >
+                    Bearbeiten
+                  </button>
+                  <button
+                    type="button"
+                    className="small-btn"
+                    onClick={() => setBird(removeIllness(bird, item.id))}
+                  >
+                    Entfernen
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         ))}
       </section>

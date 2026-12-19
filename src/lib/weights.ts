@@ -62,7 +62,12 @@ export function weightsInRange(
     String(start.getMonth() + 1).padStart(2, '0'),
     String(start.getDate()).padStart(2, '0'),
   ].join('-')
-  return sortedWeights(weights).filter((entry) => entry.date >= startIso)
+  const endIso = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, '0'),
+    String(now.getDate()).padStart(2, '0'),
+  ].join('-')
+  return sortedWeights(weights).filter((entry) => entry.date >= startIso && entry.date <= endIso)
 }
 
 export interface ChartPoint {
@@ -81,8 +86,9 @@ export function chartPoints(
   width: number,
   height: number,
   padding = 28,
+  alreadySorted = false,
 ): ChartPoint[] {
-  const ordered = sortedWeights(weights)
+  const ordered = alreadySorted ? weights : sortedWeights(weights)
   if (ordered.length === 0) return []
   const grams = ordered.map((entry) => entry.grams)
   const min = Math.min(...grams)
@@ -109,4 +115,14 @@ export function chartPoints(
     const y = padding + (1 - (entry.grams - min) / span) * innerH
     return { x, y, entry }
   })
+}
+
+export function buildWeightChartPoints(
+  weights: WeightEntry[],
+  width: number,
+  height: number,
+  range: WeightRange = '4w',
+  now = new Date(),
+): ChartPoint[] {
+  return chartPoints(weightsInRange(weights, range, now), width, height, 28, true)
 }
